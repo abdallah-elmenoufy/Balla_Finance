@@ -19,7 +19,7 @@ export default function BnplMonthlySchedule({
     // Default to current month if in schedule, or the first upcoming month with pending installments
     const hasCurrent = schedule.find((s) => s.month === currentMonthKey);
     if (hasCurrent) return currentMonthKey;
-    const firstPending = schedule.find((s) => s.totalDue > 0);
+    const firstPending = schedule.find((s) => s.hasPending);
     return firstPending ? firstPending.month : schedule[0]?.month ?? "";
   });
 
@@ -40,7 +40,7 @@ export default function BnplMonthlySchedule({
         {schedule.map((group) => {
           const isCurrent = group.month === currentMonthKey;
           const isSelected = group.month === selectedMonth;
-          const hasPending = group.totalDue > 0;
+          const hasPending = group.hasPending;
           return (
             <button
               key={group.month}
@@ -61,7 +61,7 @@ export default function BnplMonthlySchedule({
                     isSelected ? "bg-purple-800 text-purple-100" : "bg-purple-200 text-purple-900"
                   }`}
                 >
-                  {fmtMoney(group.totalDue, group.currency)}
+                  {fmtDue(group)}
                 </span>
               ) : (
                 <span className="text-xs text-emerald-600 font-bold">✓ خالص</span>
@@ -86,7 +86,7 @@ export default function BnplMonthlySchedule({
             <div className="text-right">
               <div className="text-sm font-bold text-stone-500">مجموع المستحق هذا الشهر:</div>
               <div className="text-xl sm:text-2xl font-black text-purple-900 font-mono">
-                {fmtMoney(activeGroup.totalDue, activeGroup.currency)}
+                {fmtDue(activeGroup)}
               </div>
             </div>
           </div>
@@ -180,4 +180,10 @@ export default function BnplMonthlySchedule({
       )}
     </div>
   );
+}
+function fmtDue(group: MonthlyInstallmentGroup): string {
+  return group.totals
+    .filter((t) => t.totalDue > 0)
+    .map((t) => fmtMoney(t.totalDue, t.currency))
+    .join(" + ") || fmtMoney(0, group.totals[0]?.currency ?? "EGP");
 }

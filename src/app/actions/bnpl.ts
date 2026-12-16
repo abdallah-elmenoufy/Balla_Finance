@@ -63,10 +63,23 @@ export async function createPlan(formData: FormData): Promise<void> {
             amount: toMinor(String(item.amount), dec),
           }));
         }
-      } catch {}
+      } catch {
+        throw new Error("Invalid custom installment schedule");
+      }
+      if (customItems) {
+        // The form treats a gap under 0.05 as balanced (e.g. 1000 / 3 = 333.33 x 3);
+        // absorb that rounding into the last installment, refuse anything bigger.
+        const diff = total - customItems.reduce((s, i) => s + i.amount, 0);
+        if (Math.abs(diff) >= 5)
+          throw new Error("Custom installments must add up to the plan total (principal + fees)");
+        customItems[customItems.length - 1].amount += diff;
+        if (customItems.some((i) => i.amount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(i.due_date)))
+          throw new Error("Each installment needs a positive amount and a date");
+      }
     }
 
     if (customItems && customItems.length > 0) {
+      d.prepare("UPDATE bnpl_plans SET installment_count=? WHERE id=?").run(customItems.length, plan.lastInsertRowid);
       for (const item of customItems) {
         ins.run(plan.lastInsertRowid, item.seq, item.due_date, item.amount);
       }

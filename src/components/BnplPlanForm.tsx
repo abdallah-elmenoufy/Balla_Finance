@@ -41,13 +41,13 @@ export default function BnplPlanForm({
   // Auto-generate schedule whenever count, firstDueDate, or total changes
   useEffect(() => {
     if (numCount > 0 && numCount <= 60 && firstDueDate) {
-      const per = totalAmount > 0 ? (totalAmount / numCount).toFixed(2) : "0.00";
+      const amounts = splitEvenly(totalAmount, numCount);
       const items: ScheduleItem[] = [];
       for (let i = 0; i < numCount; i++) {
         items.push({
           seq: i + 1,
           due_date: addMonths(firstDueDate, i),
-          amount: per,
+          amount: amounts[i],
         });
       }
       setScheduleItems(items);
@@ -79,11 +79,11 @@ export default function BnplPlanForm({
 
   function autoDistributeDifference() {
     if (scheduleItems.length === 0) return;
-    const per = (totalAmount / scheduleItems.length).toFixed(2);
+    const amounts = splitEvenly(totalAmount, scheduleItems.length);
     setScheduleItems((prev) =>
-      prev.map((item) => ({
+      prev.map((item, i) => ({
         ...item,
-        amount: per,
+        amount: amounts[i],
       }))
     );
   }
@@ -295,5 +295,14 @@ export default function BnplPlanForm({
         </button>
       </div>
     </form>
+  );
+}
+/** Splits a total into equal 2-decimal parts, putting the rounding remainder on the last one. */
+function splitEvenly(total: number, count: number): string[] {
+  if (!(total > 0) || count < 1) return Array(Math.max(count, 0)).fill("0.00");
+  const minor = Math.round(total * 100);
+  const per = Math.floor(minor / count);
+  return Array.from({ length: count }, (_, i) =>
+    ((i === count - 1 ? minor - per * (count - 1) : per) / 100).toFixed(2)
   );
 }

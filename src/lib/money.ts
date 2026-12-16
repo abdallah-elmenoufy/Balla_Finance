@@ -1,10 +1,29 @@
+/**
+ * Parses a user-typed amount into integer minor units (piastres / cents).
+ * Works on the decimal string itself, so "1.005" rounds to 101 and not 100
+ * as float multiplication would. Accepts Arabic-Indic digits, the Arabic
+ * decimal separator (٫) and thousands separators (, ٬ and spaces).
+ */
 export function toMinor(input: string | number, decimals = 2): number {
-  const n =
-    typeof input === "number"
-      ? input
-      : parseFloat(String(input).replace(/[,\s]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))));
-  if (!isFinite(n)) throw new Error(`Invalid amount: ${input}`);
-  return Math.round(n * 10 ** decimals);
+  let s: string;
+  if (typeof input === "number") {
+    if (!isFinite(input)) throw new Error(`Invalid amount: ${input}`);
+    s = input.toFixed(Math.min(decimals + 6, 20));
+  } else {
+    s = String(input)
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/٫/g, ".")
+      .replace(/[,٬\s\u00a0]/g, "");
+  }
+  const m = /^([+-]?)(\d*)(?:\.(\d*))?$/.exec(s);
+  if (!m || (m[2] === "" && !m[3])) throw new Error(`Invalid amount: ${input}`);
+  const sign = m[1] === "-" ? -1 : 1;
+  const frac = (m[3] ?? "").padEnd(decimals + 1, "0");
+  let minor = Number(m[2] || "0") * 10 ** decimals + Number(frac.slice(0, decimals) || "0");
+  if (Number(frac[decimals]) >= 5) minor += 1;
+  if (!Number.isSafeInteger(minor)) throw new Error(`Invalid amount: ${input}`);
+  return sign * minor || 0;
 }
 
 export function fmtMoney(minor: number, code: string, decimals = 2): string {

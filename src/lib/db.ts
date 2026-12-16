@@ -154,12 +154,17 @@ declare global {
   var __balla_db: Database.Database | undefined;
 }
 
+/** Folder holding balla.db. Overridable with BALLA_DATA_DIR (used by tests). */
+function dataDir(): string {
+  return process.env.BALLA_DATA_DIR || path.join(process.cwd(), "data");
+}
+
 export function db(): Database.Database {
   if (!globalThis.__balla_db) {
-    const dir = path.join(process.cwd(), "data");
-    fs.mkdirSync(dir, { recursive: true });
-    const d = new Database(path.join(dir, "balla.db"));
-    d.pragma("journal_mode = WAL");
+    const dir = dataDir();
+    if (dir !== ":memory:") fs.mkdirSync(dir, { recursive: true });
+    const d = new Database(dir === ":memory:" ? ":memory:" : path.join(dir, "balla.db"));
+    if (dir !== ":memory:") d.pragma("journal_mode = WAL");
     d.pragma("foreign_keys = ON");
     d.exec(DDL);
     migrate(d);
@@ -169,4 +174,10 @@ export function db(): Database.Database {
   return globalThis.__balla_db;
 }
 
-export const DB_PATH = path.join(process.cwd(), "data", "balla.db");
+export const DB_PATH = path.join(dataDir(), "balla.db");
+
+/** Test helper: close and forget the cached connection so the next db() starts fresh. */
+export function resetDbForTests(): void {
+  globalThis.__balla_db?.close();
+  globalThis.__balla_db = undefined;
+}

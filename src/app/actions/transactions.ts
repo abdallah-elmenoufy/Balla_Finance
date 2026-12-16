@@ -65,6 +65,8 @@ function parseTxnForm(formData: FormData): ParsedTxn {
     const toCur = accountCurrency(to_account_id);
     const toDec = toCur ? (getCurrency(toCur)?.decimals ?? 2) : 2;
     const toRaw = String(formData.get("to_amount") ?? "").trim();
+    if (!toRaw && toCur !== accCur)
+      throw new Error("Enter the amount received in the destination account's currency");
     to_amount = toRaw ? toMinor(toRaw, toDec) : amount;
     person_id = null;
   }
