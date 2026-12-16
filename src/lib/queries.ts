@@ -1,10 +1,13 @@
 import { db } from "./db";
+import { cardCycle } from "./cardCycle";
+import { todayISO } from "./money";
 import type {
   AccountWithBalance,
   AnalyticsData,
   AnalyticsInterval,
   BnplInstallment,
   BnplPlan,
+  CardUpdate,
   Category,
   CreditCardStatus,
   Currency,
@@ -684,40 +687,16 @@ export function getOverallReceivableSummaries(): OverallReceivableSummary[] {
 
 // ---------- Credit Card Watchlist (حماية البطاقات من الغرامات) ----------
 
-export function getCreditCardsStatus(): CreditCardStatus[] {
+export function getCreditCardsStatus(today = todayISO()): CreditCardStatus[] {
   const accounts = getAccounts();
   const cards = accounts.filter((a) => a.type === "credit_card" && a.due_day != null);
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth();
-  const currentDay = now.getDate();
 
   return cards
     .map((c) => {
-      const dueDay = c.due_day!;
-      let targetYear = currentYear;
-      let targetMonth = currentMonth;
-      if (currentDay > dueDay) {
-        targetMonth += 1;
-        if (targetMonth > 11) {
-          targetMonth = 0;
-          targetYear += 1;
-        }
-      }
-      const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
-      const actualDueDay = Math.min(dueDay, maxDay);
-      const targetDueDate = new Date(targetYear, targetMonth, actualDueDay);
-      const yStr = targetYear;
-      const mStr = String(targetMonth + 1).padStart(2, "0");
-      const dStr = String(actualDueDay).padStart(2, "0");
-      const next_due_date = `${yStr}-${mStr}-${dStr}`;
-
-      const msDiff =
-        targetDueDate.getTime() - new Date(currentYear, currentMonth, currentDay).getTime();
-      const days_left = Math.round(msDiff / (1000 * 3600 * 24));
-
+      const cycle = cardCycle(c.due_day!, c.statement_day, today);
       const owed_amount = c.balance < 0 ? -c.balance : 0;
       const is_paid = owed_amount === 0;
+      const days_left = cycle.days_left;
 
       let status: CreditCardStatus["status"] = "upcoming";
       if (is_paid) {
@@ -735,6 +714,8 @@ export function getCreditCardsStatus(): CreditCardStatus[] {
           ? Math.min(100, Math.round((owed_amount / c.credit_limit) * 100))
           : null;
 
+      const updates = getCardUpdates(c.id, 1);
+
       return {
         id: c.id,
         name: c.name,
@@ -743,12 +724,18 @@ export function getCreditCardsStatus(): CreditCardStatus[] {
         owed_amount,
         credit_limit: c.credit_limit,
         utilization_percent,
-        due_day: dueDay,
+        due_day: c.due_day!,
         statement_day: c.statement_day,
-        next_due_date,
+        next_due_date: cycle.due_date,
         days_left,
         status,
         emoji: c.emoji,
+        last_statement_date: cycle.last_statement_date,
+        next_statement_date: cycle.next_statement_date,
+        buy_today_due_date: cycle.buy_today_due_date,
+        buy_today_free_days: cycle.buy_today_free_days,
+        best_buy_day: cycle.best_buy_day,
+        last_update: updates[0] ?? null,
       };
     })
     .sort((a, b) => {
@@ -756,6 +743,38 @@ export function getCreditCardsStatus(): CreditCardStatus[] {
       if (a.status !== "paid" && b.status === "paid") return -1;
       return a.days_left - b.days_left;
     });
+}
+
+/**
+ * History of the owed amount on a credit card, newest first: every time the
+ * total was typed in. `change` is how much the owed amount moved beyond what
+ * recorded payments explain, i.e. new spending (positive) or an unrecorded
+ * payment / refund (negative).
+ */
+export function getCardUpdates(accountId: number, limit = 50): CardUpdate[] {
+  return accountLedger(accountId)
+    .filter((e) => e.txn.type === "adjustment" && e.txn.account_id === accountId)
+    .slice(0, limit)
+    .map((e) => ({
+      txn_id: e.txn.id,
+      date: e.txn.date,
+      owed: Math.max(0, -e.balance),
+      change: -e.delta,
+      note: e.txn.notes,
+    }));
+}
+
+/** Total owed on credit cards, per currency (only cards that owe something). */
+export function getCardDebtTotals(): { currency: string; owed: number; cards: number }[] {
+  const map = new Map<string, { currency: string; owed: number; cards: number }>();
+  for (const a of getAccounts()) {
+    if (a.type !== "credit_card" || a.balance >= 0) continue;
+    const row = map.get(a.currency) ?? { currency: a.currency, owed: 0, cards: 0 };
+    row.owed += -a.balance;
+    row.cards += 1;
+    map.set(a.currency, row);
+  }
+  return Array.from(map.values());
 }
 
 // ---------- Analytics & Visual Charts (إحصائيات ورسوم بيانية) ----------

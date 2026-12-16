@@ -2,6 +2,7 @@
 
 import type { CreditCardStatus } from "@/lib/types";
 import { fmtMoney } from "@/lib/money";
+import CardOwedForm from "./CardOwedForm";
 
 export default function CreditCardsWatchlist({
   cards,
@@ -125,6 +126,49 @@ export default function CreditCardsWatchlist({
                   </button>
                 )}
               </div>
+
+              {/* Billing cycle: statement, interest-free window, last update */}
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-stone-600">
+                {card.last_statement_date && (
+                  <div>
+                    🧾 آخر كشف حساب: <b dir="ltr">{card.last_statement_date}</b> · القادم: <b dir="ltr">{card.next_statement_date}</b>
+                  </div>
+                )}
+                {card.buy_today_due_date && (
+                  <div>
+                    🛍 لو اشتريت اليوم: بدون فوائد حتى <b>{card.buy_today_due_date}</b> ({card.buy_today_free_days} يوم)
+                  </div>
+                )}
+                {card.best_buy_day && (
+                  <div>
+                    ⭐ أفضل يوم للشراء: يوم <b>{card.best_buy_day}</b> (أطول فترة سماح)
+                  </div>
+                )}
+                <div>
+                  {card.last_update ? (
+                    <>
+                      ✏️ آخر تحديث للمبلغ: <b>{card.last_update.date}</b>
+                      {card.last_update.change !== 0 && (
+                        <span className={card.last_update.change > 0 ? "text-red-600" : "text-emerald-700"}>
+                          {" "}({card.last_update.change > 0 ? "+" : "−"}
+                          {fmtMoney(Math.abs(card.last_update.change), card.currency)})
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <>✏️ لم يتم تحديث المبلغ يدوياً بعد</>
+                  )}
+                </div>
+              </div>
+
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm font-bold text-emerald-800">
+                  ✏️ تحديث المبلغ المستحق (بدون تفاصيل العمليات)
+                </summary>
+                <div className="mt-2">
+                  <CardOwedForm cardId={card.id} currency={card.currency} compact />
+                </div>
+              </details>
 
               {/* Credit Limit & Utilization */}
               {card.credit_limit != null && card.credit_limit > 0 && (

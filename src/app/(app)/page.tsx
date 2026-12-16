@@ -3,6 +3,7 @@ import { requireAuth } from "@/lib/auth";
 import {
   getAccounts,
   getAnalyticsData,
+  getCardDebtTotals,
   getCategories,
   getCreditCardsStatus,
   getCurrencies,
@@ -61,6 +62,8 @@ export default async function DashboardPage() {
   const liquidTotalEGP = liquidAccounts
     .filter((a) => a.currency === "EGP")
     .reduce((sum, a) => sum + a.balance, 0);
+
+  const cardOwedByCurrency = getCardDebtTotals();
 
   const creditOwedEGP = creditCards
     .filter((c) => c.currency === "EGP")
@@ -136,6 +139,23 @@ export default async function DashboardPage() {
               <div className="text-lg font-bold text-emerald-700">لا توجد ديون عليك بفضل الله</div>
             )}
           </div>
+          {cardOwedByCurrency.length > 0 && (
+            <div className="mt-2 pt-2 border-t border-amber-200 space-y-1">
+              {cardOwedByCurrency.map((c) => {
+                const family = overallDebts.find((d) => d.currency === c.currency)?.total_remaining ?? 0;
+                return (
+                  <div key={c.currency} className="text-[11px] text-stone-700">
+                    <div>
+                      💳 + بطاقات ائتمان: <b className="text-red-600">{fmtMoney(c.owed, c.currency)}</b>
+                    </div>
+                    <div>
+                      = إجمالي ديونك: <b className="text-stone-900">{fmtMoney(family + c.owed, c.currency)}</b>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <div className="text-[11px] text-stone-500 mt-1">
             تُخصم تلقائياً عند السداد (EGP و USD)
           </div>

@@ -244,6 +244,26 @@ export interface CreditCardStatus {
   days_left: number;
   status: "paid" | "urgent" | "soon" | "upcoming" | "overdue";
   emoji: string | null;
+  /** Last statement closing date (null when no statement day is set). */
+  last_statement_date: string | null;
+  next_statement_date: string | null;
+  /** A purchase made today is interest-free until this date. */
+  buy_today_due_date: string | null;
+  buy_today_free_days: number | null;
+  /** Day of month after the statement closes: buying then gives the longest free period. */
+  best_buy_day: number | null;
+  last_update: CardUpdate | null;
+}
+
+/** One time the owed total on a credit card was typed in. */
+export interface CardUpdate {
+  txn_id: number;
+  date: string;
+  /** Amount owed right after this update. */
+  owed: number;
+  /** Owed-amount change not explained by recorded payments: + new spending, − paid down. */
+  change: number;
+  note: string | null;
 }
 
 export interface AnalyticsInterval {

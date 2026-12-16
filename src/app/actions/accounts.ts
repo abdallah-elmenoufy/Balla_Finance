@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { toMinor } from "@/lib/money";
-import { accountTxnCount, getCurrency } from "@/lib/queries";
+import { todayISO, toMinor } from "@/lib/money";
+import { accountLedger, accountTxnCount, getAccount, getCurrency } from "@/lib/queries";
 
 function parseAccountForm(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -68,5 +68,36 @@ export async function deleteAccount(id: number): Promise<void> {
 export async function unarchiveAccount(id: number): Promise<void> {
   await requireAuth();
   db().prepare("UPDATE accounts SET archived=0 WHERE id=?").run(id);
+  revalidatePath("/", "layout");
+}
+
+/**
+ * Set the total owed on a credit card without entering each purchase.
+ * The user types what they owe now (e.g. 30,000); the app records the
+ * difference from the last known figure as one balance-update movement, so
+ * the card's history shows how the debt moved over time.
+ */
+export async function updateCardOwed(accountId: number, formData: FormData): Promise<void> {
+  await requireAuth();
+  const account = getAccount(accountId);
+  if (!account || account.type !== "credit_card") throw new Error("Not a credit card");
+  const dec = getCurrency(account.currency)?.decimals ?? 2;
+  const owedRaw = String(formData.get("owed") ?? "").trim();
+  if (!owedRaw) throw new Error("Enter the amount you owe");
+  const owed = Math.abs(toMinor(owedRaw, dec));
+  const date = String(formData.get("date") ?? "").trim() || todayISO();
+  const notes = String(formData.get("notes") ?? "").trim() || null;
+
+  // Balance as of that date (ledger is newest first).
+  const before = accountLedger(accountId).find((e) => e.txn.date <= date);
+  const balance = before ? before.balance : account.opening_balance;
+  const delta = -owed - balance;
+  if (delta === 0) return;
+
+  db()
+    .prepare(
+      "INSERT INTO transactions (type, date, description, account_id, amount, notes) VALUES ('adjustment', ?, ?, ?, ?, ?)"
+    )
+    .run(date, "تحديث المبلغ المستحق على البطاقة", accountId, delta, notes);
   revalidatePath("/", "layout");
 }
