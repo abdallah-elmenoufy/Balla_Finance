@@ -370,12 +370,18 @@ export const ARABIC_MONTHS = [
   "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
 ];
 
+export interface MonthlyCurrencyTotal {
+  currency: string;
+  totalDue: number;
+  totalPaid: number;
+}
+
 export interface MonthlyInstallmentGroup {
   month: string;
   label: string;
-  totalDue: number;
-  totalPaid: number;
-  currency: string;
+  /** One entry per currency; installments in different currencies are never added together. */
+  totals: MonthlyCurrencyTotal[];
+  hasPending: boolean;
   installments: (BnplInstallment & {
     plan_description: string;
     account_name: string;
@@ -403,18 +409,23 @@ export function getMonthlyInstallmentsSchedule(): MonthlyInstallmentGroup[] {
 
   const groups: MonthlyInstallmentGroup[] = [];
   for (const [month, items] of map.entries()) {
-    const cur = items[0]?.currency || "EGP";
-    const totalDue = items.filter((i) => i.status === "pending").reduce((sum, i) => sum + i.amount, 0);
-    const totalPaid = items.filter((i) => i.status === "paid").reduce((sum, i) => sum + i.amount, 0);
+    const byCur = new Map<string, MonthlyCurrencyTotal>();
+    for (const i of items) {
+      const cur = i.currency || "EGP";
+      const t = byCur.get(cur) ?? { currency: cur, totalDue: 0, totalPaid: 0 };
+      if (i.status === "pending") t.totalDue += i.amount;
+      else if (i.status === "paid") t.totalPaid += i.amount;
+      byCur.set(cur, t);
+    }
+    const totals = Array.from(byCur.values());
     const [y, m] = month.split("-");
     const mNum = Number(m) - 1;
     const arabicMonth = ARABIC_MONTHS[mNum] || month;
     groups.push({
       month,
       label: `${arabicMonth} ${y}`,
-      totalDue,
-      totalPaid,
-      currency: cur,
+      totals,
+      hasPending: totals.some((t) => t.totalDue > 0),
       installments: items,
     });
   }
@@ -485,7 +496,7 @@ export function getPersonDebtSummaries(): PersonDebtSummary[] {
     const addRow = db()
       .prepare(
         `SELECT SUM(person_amount) AS total FROM transactions
-         WHERE person_id = ? AND person_currency = ? AND type IN ('person_in', 'adjustment') AND person_amount > 0`
+         WHERE person_id = ? AND person_currency = ? AND (type = 'person_in' OR type = 'adjustment')`
       )
       .get(p.id, cur) as { total: number | null };
     const additional = addRow?.total ?? 0;
@@ -580,11 +591,12 @@ export function getPersonReceivableSummaries(): PersonReceivableSummary[] {
     const cur = p.initial_currency || "EGP";
     const initial = p.initial_debt || 0;
 
-    // Money lent to them / paid on their behalf
+    // Money lent to them / paid on their behalf. Adjustments use the ledger sign
+    // (positive = I owe them), so a negative adjustment raises what they owe me.
     const addRow = db()
       .prepare(
-        `SELECT SUM(person_amount) AS total FROM transactions
-         WHERE person_id = ? AND person_currency = ? AND (type = 'person_out' OR (type = 'expense' AND person_id IS NOT NULL))`
+        `SELECT SUM(CASE WHEN type = 'adjustment' THEN -person_amount ELSE person_amount END) AS total FROM transactions
+         WHERE person_id = ? AND person_currency = ? AND (type = 'person_out' OR type = 'adjustment' OR (type = 'expense' AND person_id IS NOT NULL))`
       )
       .get(p.id, cur) as { total: number | null };
     const additional_lent = addRow?.total ?? 0;
@@ -842,8 +854,20 @@ export function getAnalyticsData(
     )
     .all(startDate, endDate) as (Txn & { account_currency: string | null })[];
 
+  // Only money sent to people I owe counts as debt repayment; lending to
+  // receivable people is not. Repayments are measured in the debt's currency.
+  const debtPeople = new Set(
+    getPeople(true).filter((p) => p.initial_type !== "receivable").map((p) => p.id)
+  );
+
   for (const t of txns) {
-    const cur = t.account_currency ?? t.person_currency ?? "EGP";
+    const isRepayment =
+      (t.type === "person_out" || (t.type === "expense" && t.person_id != null)) &&
+      t.person_id != null &&
+      debtPeople.has(t.person_id);
+    const cur = isRepayment
+      ? (t.person_currency ?? t.account_currency ?? "EGP")
+      : (t.account_currency ?? "EGP");
     if (cur !== targetCurrency) continue;
 
     let targetInterval: AnalyticsInterval | undefined;
@@ -865,15 +889,17 @@ export function getAnalyticsData(
         targetInterval.income += t.amount;
       } else if (t.type === "expense" && !t.person_id) {
         targetInterval.expense += t.amount;
-      } else if (t.type === "person_out" || (t.type === "expense" && t.person_id)) {
-        targetInterval.debt_repaid += t.amount;
+      } else if (isRepayment) {
+        targetInterval.debt_repaid += t.person_amount ?? t.amount;
       }
     }
   }
 
-  // Calculate cumulative remaining debt over time
+  // Calculate cumulative remaining debt over time, starting from what was
+  // still owed when the period began (today's remaining + repaid since then).
   const overallDebt = getOverallDebtSummary(targetCurrency);
-  let runningDebt = overallDebt.total_debt_original;
+  let runningDebt =
+    overallDebt.total_remaining + intervals.reduce((s, it) => s + it.debt_repaid, 0);
   for (const it of intervals) {
     runningDebt = Math.max(0, runningDebt - it.debt_repaid);
     it.remaining_debt = runningDebt;
