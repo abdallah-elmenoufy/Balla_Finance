@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAuth } from "@/lib/auth";
-import { accountLedger, accountTxnCount, getAccount, getCurrencies } from "@/lib/queries";
+import { accountLedger, accountTxnCount, getAccount, getCardUpdates, getCurrencies } from "@/lib/queries";
+import { cardCycle } from "@/lib/cardCycle";
+import CardOwedForm from "@/components/CardOwedForm";
 import { deleteAccount, updateAccount } from "@/app/actions/accounts";
 import AccountForm from "@/components/AccountForm";
 import ConfirmButton from "@/components/ConfirmButton";
-import { fmtMoney } from "@/lib/money";
+import { fmtMoney, todayISO } from "@/lib/money";
 import { ACCOUNT_TYPES } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,8 @@ export default async function AccountDetailPage({
     isCredit && account.credit_limit && account.credit_limit > 0
       ? Math.min(100, Math.round((owed / account.credit_limit) * 100))
       : null;
+  const cycle = isCredit && account.due_day ? cardCycle(account.due_day, account.statement_day, todayISO()) : null;
+  const cardUpdates = isCredit ? getCardUpdates(account.id, 24) : [];
 
   return (
     <div className="space-y-6">
@@ -128,6 +132,85 @@ export default async function AccountDetailPage({
           </div>
         )}
       </div>
+
+      {/* Credit card: quick owed-amount update, billing cycle, history */}
+      {isCredit && (
+        <div className="card p-5 space-y-4 border-amber-200">
+          <h2 className="font-bold text-lg text-stone-900">✏️ تحديث المبلغ المستحق على البطاقة</h2>
+          <CardOwedForm cardId={account.id} currency={account.currency} />
+
+          {cycle ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm pt-3 border-t border-stone-100">
+              <div>
+                <div className="text-xs text-stone-500 font-semibold">سدد الفاتورة قبل</div>
+                <div className="font-bold text-red-700">{cycle.due_date} ({cycle.days_left} يوم)</div>
+              </div>
+              {cycle.last_statement_date && (
+                <div>
+                  <div className="text-xs text-stone-500 font-semibold">كشف الحساب (الفاتورة)</div>
+                  <div className="font-bold">آخر كشف: <span dir="ltr">{cycle.last_statement_date}</span></div>
+                  <div className="font-bold">القادم: <span dir="ltr">{cycle.next_statement_date}</span></div>
+                </div>
+              )}
+              {cycle.buy_today_due_date && (
+                <div>
+                  <div className="text-xs text-stone-500 font-semibold">لو اشتريت اليوم، بدون فوائد حتى</div>
+                  <div className="font-bold text-emerald-700">
+                    {cycle.buy_today_due_date} ({cycle.buy_today_free_days} يوم)
+                  </div>
+                </div>
+              )}
+              {cycle.best_buy_day && (
+                <div>
+                  <div className="text-xs text-stone-500 font-semibold">أفضل يوم للشراء</div>
+                  <div className="font-bold">يوم {cycle.best_buy_day} من الشهر (أطول فترة سماح)</div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-amber-800">
+              أضف يوم الاستحقاق ويوم كشف الحساب من &quot;تعديل بيانات الحساب&quot; لكي يحسب التطبيق مواعيد السداد وفترة السماح.
+            </p>
+          )}
+          {cycle && !cycle.last_statement_date && (
+            <p className="text-xs text-stone-500">
+              أضف يوم كشف الحساب أيضاً لمعرفة فترة السماح (حتى ~55 يوم) وأفضل يوم للشراء.
+            </p>
+          )}
+
+          {cardUpdates.length > 0 && (
+            <div className="pt-3 border-t border-stone-100">
+              <div className="text-sm font-bold text-stone-800 mb-2">سجل تحديثات المبلغ المستحق</div>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-xs text-stone-500 border-b border-stone-200">
+                    <th className="py-2 text-right">التاريخ</th>
+                    <th className="py-2 text-right">المستحق بعد التحديث</th>
+                    <th className="py-2 text-right">الحركة منذ آخر رقم</th>
+                    <th className="py-2 text-right">ملاحظة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cardUpdates.map((u) => (
+                    <tr key={u.txn_id} className="border-b border-stone-100">
+                      <td className="py-2 text-stone-500">{u.date}</td>
+                      <td className="py-2 font-bold">{fmtMoney(u.owed, account.currency)}</td>
+                      <td className={`py-2 font-bold ${u.change > 0 ? "text-red-600" : "text-emerald-700"}`}>
+                        {u.change > 0 ? "+" : "−"}
+                        {fmtMoney(Math.abs(u.change), account.currency)}
+                        <span className="text-xs text-stone-500 font-normal">
+                          {u.change > 0 ? " مصروفات جديدة" : " سداد / استرداد"}
+                        </span>
+                      </td>
+                      <td className="py-2 text-stone-500" dir="auto">{u.note ?? ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Edit Form Accordion & Archive Action */}
       <div className="flex gap-3 flex-wrap">

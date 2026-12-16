@@ -5,6 +5,7 @@ import {
   getPeople,
   getPersonDebtSummaries,
   getPersonReceivableSummaries,
+  getCreditCardsStatus,
 } from "@/lib/queries";
 import { createPerson } from "@/app/actions/people";
 import { fmtMoney } from "@/lib/money";
@@ -17,6 +18,7 @@ export default async function PeoplePage() {
   const currencies = getCurrencies();
   const debtSummaries = getPersonDebtSummaries();
   const receivableSummaries = getPersonReceivableSummaries();
+  const cardDebts = getCreditCardsStatus().filter((c) => c.owed_amount > 0);
 
   return (
     <div className="space-y-6">
@@ -179,6 +181,48 @@ export default async function PeoplePage() {
           </div>
         )}
       </div>
+
+      {/* 1b. CREDIT CARD DEBTS (مديونية البطاقات الائتمانية) */}
+      {cardDebts.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg sm:text-xl font-black text-red-950 flex items-center gap-2">
+              <span>💳</span>
+              <span>مديونية البطاقات الائتمانية (واجبة السداد للبنك)</span>
+            </h2>
+            <span className="text-xs bg-red-100 text-red-900 font-bold px-2.5 py-1 rounded-full">
+              {cardDebts.length} بطاقات
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {cardDebts.map((c) => (
+              <Link
+                key={c.id}
+                href={`/accounts/${c.id}`}
+                className="card p-4 sm:p-5 transition-all hover:border-emerald-600 hover:shadow-xs border-stone-200 bg-white"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div dir="auto" className="font-bold text-stone-900 truncate flex items-center gap-2 text-base">
+                    <span>{c.emoji ?? "🟠"}</span>
+                    <span>{c.name}</span>
+                  </div>
+                  <div className="text-right whitespace-nowrap">
+                    <div className="font-black text-red-600 text-lg">{fmtMoney(c.owed_amount, c.currency)}</div>
+                    <div className="text-xs text-stone-500">
+                      سدد قبل {c.next_due_date} ({c.days_left} يوم)
+                    </div>
+                  </div>
+                </div>
+                {c.last_update && (
+                  <div className="text-xs text-stone-500 mt-2">
+                    آخر تحديث للمبلغ: {c.last_update.date}
+                  </div>
+                )}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 2. RECEIVABLES (أموال مستحقة لك بالخارج بانتظار تحصيلها) */}
       <div className="space-y-3 pt-2">
