@@ -65,31 +65,55 @@ export default function CelebrationToast() {
 
   if (!visible) return null;
 
+  const isDebt = celebrate === "debt_repaid";
+  const colors = ["#ffb627", "#ffdd85", "#27c495", "#9071fc", "#ffffff"];
+
   return (
-    <div className="fixed top-5 inset-x-4 max-w-lg mx-auto z-50 animate-bounce-short">
-      <div className="bg-gradient-to-r from-emerald-800 to-teal-800 text-white p-4 rounded-2xl shadow-xl border border-emerald-600 flex items-start justify-between gap-3">
-        <div className="text-3xl animate-pulse">🎉</div>
-        <div className="flex-1" dir="auto">
-          <div className="font-bold text-base flex items-center gap-2">
-            <span>
-              {celebrate === "receivable_collected" ? "تحصيل مستحقات مبارك!" : "سداد ناجح ومبارك!"}
-            </span>
-            {amountStr && (
-              <span className="text-xs bg-emerald-700/80 px-2 py-0.5 rounded-full font-mono">
-                {amountStr}
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-emerald-100 mt-1 leading-relaxed">{message}</p>
+    <>
+      {/* One burst of confetti for paying a debt: the app's loudest moment, on purpose */}
+      {isDebt && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+          {Array.from({ length: 70 }, (_, i) => (
+            <span
+              key={i}
+              className="absolute top-0 block rounded-[2px]"
+              style={{
+                insetInlineStart: `${(i * 37) % 100}%`,
+                width: 6 + (i % 4) * 2,
+                height: 10 + (i % 3) * 4,
+                background: colors[i % colors.length],
+                animation: `confetti-fall ${2.2 + (i % 7) * 0.25}s cubic-bezier(0.25, 0.6, 0.4, 1) ${(i % 10) * 0.06}s both`,
+                ["--drift" as string]: `${((i * 53) % 120) - 60}px`,
+              }}
+            />
+          ))}
         </div>
-        <button
-          onClick={handleDismiss}
-          className="text-emerald-300 hover:text-white p-1 rounded-lg text-lg cursor-pointer"
-          aria-label="إغلاق"
-        >
-          ✕
-        </button>
+      )}
+      <div role="status" className="fixed top-5 inset-x-4 max-w-lg mx-auto z-50 animate-rise">
+        <div className="bg-ink-900 text-white p-5 rounded-3xl shadow-2xl ring-1 ring-white/10 flex items-start gap-4">
+          <div className="grid place-items-center size-12 shrink-0 rounded-2xl bg-sun-400 text-2xl animate-pop">
+            {celebrate === "receivable_collected" ? "📥" : celebrate === "card_paid" ? "💳" : "🎉"}
+          </div>
+          <div className="flex-1">
+            <div className="font-display text-xl">
+              {celebrate === "receivable_collected"
+                ? "وصلتك فلوسك"
+                : celebrate === "card_paid"
+                  ? "البطاقة اتسددت"
+                  : "حجر جديد اترفع"}
+            </div>
+            {amountStr && <div className="text-sun-300 font-semibold num mt-0.5">{amountStr}</div>}
+            <p className="text-sm text-ink-300 mt-1.5 leading-relaxed">{message}</p>
+          </div>
+          <button
+            onClick={handleDismiss}
+            className="text-ink-400 hover:text-white p-1 rounded-lg text-lg cursor-pointer"
+            aria-label="إغلاق"
+          >
+            ✕
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

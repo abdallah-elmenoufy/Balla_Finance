@@ -68,7 +68,7 @@ export default function AccountForm({
           ))}
         </select>
         {selectedTypeObj && (
-          <div className="rounded-xl bg-stone-50 border border-stone-200/90 p-3 text-sm text-stone-600 flex items-start gap-2">
+          <div className="rounded-xl bg-ink-50 border border-ink-200/90 p-3 text-sm text-ink-600 flex items-start gap-2">
             <span className="text-lg">{selectedTypeObj.emoji}</span>
             <span>{selectedTypeObj.description}</span>
           </div>
@@ -89,12 +89,12 @@ export default function AccountForm({
 
       {/* Credit Card Educational Explanation Box */}
       {isCreditCard && (
-        <div className="col-span-1 sm:col-span-2 rounded-2xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-950 space-y-2">
-          <div className="font-bold flex items-center gap-2 text-base text-amber-900">
+        <div className="col-span-1 sm:col-span-2 rounded-2xl bg-sun-50 border border-sun-200 p-4 text-sm text-sun-950 space-y-2">
+          <div className="font-bold flex items-center gap-2 text-base text-sun-900">
             <span>💡</span>
             <span>توضيح مصطلحات البطاقات الائتمانية (لكي لا يحدث أي التباس):</span>
           </div>
-          <ul className="space-y-1.5 text-xs sm:text-sm text-amber-900/90 list-disc list-inside leading-relaxed">
+          <ul className="space-y-1.5 text-xs sm:text-sm text-sun-900/90 list-disc list-inside leading-relaxed">
             <li>
               <b>المديونية الحالية (Current Owed):</b> هي المبلغ الفعلي الذي استلفته من الكارت وصرفته، والمطلوب سداده منك للبنك حالياً.
             </li>
@@ -122,12 +122,12 @@ export default function AccountForm({
 
       {/* BNPL Explanation Box */}
       {isBnpl && (
-        <div className="col-span-1 sm:col-span-2 rounded-2xl bg-purple-50 border border-purple-200 p-4 text-sm text-purple-950 space-y-2">
-          <div className="font-bold flex items-center gap-2 text-base text-purple-900">
+        <div className="col-span-1 sm:col-span-2 rounded-2xl bg-dusk-50 border border-dusk-200 p-4 text-sm text-dusk-950 space-y-2">
+          <div className="font-bold flex items-center gap-2 text-base text-dusk-900">
             <span>🧾</span>
             <span>توضيح حسابات التقسيط (BNPL - فاليو، سهولة، كونتكت، أمان):</span>
           </div>
-          <p className="text-xs sm:text-sm text-purple-900/90 leading-relaxed">
+          <p className="text-xs sm:text-sm text-dusk-900/90 leading-relaxed">
             هذا الحساب يمثل وسيلة أو جهة التقسيط الخاصة بك. لكل عملية شراء تقوم بها، ستنشئ لها خطة تقسيط مستقلة بمشتريات محددة وجدول استحقاق شهري، لمتابعة سداد كل قسط في موعده من حسابك البنكي أو محفظتك وتجنب أي تأخير.
           </p>
         </div>
@@ -135,12 +135,12 @@ export default function AccountForm({
 
       {/* Receivables Explanation Box */}
       {isReceivable && (
-        <div className="col-span-1 sm:col-span-2 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-950 space-y-2">
-          <div className="font-bold flex items-center gap-2 text-base text-emerald-900">
+        <div className="col-span-1 sm:col-span-2 rounded-2xl bg-mint-50 border border-mint-200 p-4 text-sm text-mint-950 space-y-2">
+          <div className="font-bold flex items-center gap-2 text-base text-mint-900">
             <span>🤝</span>
             <span>تتبع الأموال المستحقة لك بالخارج (فلوس ليا برة):</span>
           </div>
-          <p className="text-xs sm:text-sm text-emerald-900/90 leading-relaxed">
+          <p className="text-xs sm:text-sm text-mint-900/90 leading-relaxed">
             استخدم هذا الحساب لتتبع الأموال التي سلفتها للآخرين أو مستحقة لك في ذمتهم. كل مبلغ يتم تحصيله منهم يُسجل كإيداع في حسابك الفعلي (البنك أو الكاش أو المحفظة) ويُخصم من رصيد الأموال المستحقة لك.
           </p>
         </div>
@@ -161,7 +161,7 @@ export default function AccountForm({
           name="opening_balance"
           inputMode="decimal"
           defaultValue={initial ? major(initial.opening_balance, cur) : ""}
-          className="input text-lg font-bold font-mono"
+          className="input text-lg font-bold num"
           placeholder="0.00"
         />
         <span className="helper-text">
@@ -184,7 +184,7 @@ export default function AccountForm({
               name="credit_limit"
               inputMode="decimal"
               defaultValue={major(initial?.credit_limit, cur)}
-              className="input text-lg font-bold font-mono"
+              className="input text-lg font-bold num"
               placeholder="50000"
             />
             <span className="helper-text">أقصى مبلغ مسموح لك باستخدامه في هذه البطاقة</span>

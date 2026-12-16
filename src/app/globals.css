@@ -1,7 +1,109 @@
 @import "tailwindcss";
 
+/*
+  Balla "Fajr" palette: the night is the debt, the dawn is what you've paid.
+  ink   = cool violet-grey for text and surfaces
+  mint  = paid, settled, money in
+  sun   = energy, the next step, debt still on the road
+  dusk  = repayment history and charts
+*/
+@theme {
+  --font-sans: var(--font-readex), system-ui, sans-serif;
+  --font-display: var(--font-kufi), var(--font-readex), sans-serif;
+
+  --color-ink-50: #f6f5fb;
+  --color-ink-100: #eeedf6;
+  --color-ink-200: #dfdcec;
+  --color-ink-300: #c4c0d8;
+  --color-ink-400: #9793b2;
+  --color-ink-500: #6f6b8d;
+  --color-ink-600: #555173;
+  --color-ink-700: #413d5e;
+  --color-ink-800: #2b2846;
+  --color-ink-900: #1b1937;
+  --color-ink-950: #110f26;
+
+  --color-mint-50: #e9fbf4;
+  --color-mint-100: #c8f5e4;
+  --color-mint-200: #95eacc;
+  --color-mint-300: #58d9ae;
+  --color-mint-400: #27c495;
+  --color-mint-500: #10a97f;
+  --color-mint-600: #078a69;
+  --color-mint-700: #086f56;
+  --color-mint-800: #0b5846;
+  --color-mint-900: #0b483b;
+  --color-mint-950: #032a22;
+
+  --color-sun-50: #fff8e6;
+  --color-sun-100: #ffedbf;
+  --color-sun-200: #ffdd85;
+  --color-sun-300: #ffc94a;
+  --color-sun-400: #ffb627;
+  --color-sun-500: #f59a0b;
+  --color-sun-600: #d47a06;
+  --color-sun-700: #a85a08;
+  --color-sun-800: #87470e;
+  --color-sun-900: #6f3b0f;
+  --color-sun-950: #401e04;
+
+  --color-dusk-50: #f3f0ff;
+  --color-dusk-100: #e8e2ff;
+  --color-dusk-200: #d3c9ff;
+  --color-dusk-300: #b3a1ff;
+  --color-dusk-400: #9071fc;
+  --color-dusk-500: #7448f5;
+  --color-dusk-600: #6230e0;
+  --color-dusk-700: #5224bd;
+  --color-dusk-800: #43209a;
+  --color-dusk-900: #381d7d;
+  --color-dusk-950: #22104f;
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0), 105vh, 0) rotate(720deg);
+    opacity: 0.9;
+  }
+}
+
 body {
-  @apply bg-stone-100 text-stone-900 antialiased font-sans text-base leading-relaxed;
+  @apply bg-ink-50 text-ink-900 antialiased font-sans text-base leading-relaxed;
+}
+
+h1,
+h2,
+h3 {
+  @apply text-balance;
 }
 
 input,
@@ -10,32 +112,81 @@ textarea {
   @apply bg-white;
 }
 
+/* Tabular figures so amounts line up in columns. */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.01em;
+}
+
+.display {
+  font-family: var(--font-display);
+}
+
 .card {
-  @apply bg-white rounded-2xl border border-stone-200/90 shadow-xs transition-shadow;
+  @apply bg-white rounded-3xl border border-ink-200/70;
+}
+
+/* Section header used on every page */
+.page-title {
+  @apply font-display text-3xl sm:text-4xl text-ink-900 leading-tight;
+}
+
+.page-sub {
+  @apply text-sm text-ink-500 mt-1 max-w-prose;
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-base font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer transition-all shadow-2xs;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-2xl bg-ink-900 px-4 py-2.5 text-base font-semibold text-white hover:bg-ink-800 active:scale-[0.98] disabled:opacity-50 cursor-pointer transition;
+}
+
+/* The "do it now" button: paying debt, saving a payment */
+.btn-sun {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-2xl bg-sun-400 px-4 py-2.5 text-base font-bold text-ink-950 hover:bg-sun-300 active:scale-[0.98] disabled:opacity-50 cursor-pointer transition shadow-[0_6px_20px_-6px_rgb(255_182_39/0.7)];
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-base font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer transition-all shadow-2xs;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-2xl border border-ink-200 bg-white px-4 py-2.5 text-base font-semibold text-ink-700 hover:bg-ink-50 hover:border-ink-300 active:scale-[0.98] cursor-pointer transition;
 }
 
 .btn-danger {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 cursor-pointer transition-all;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-2xl border border-red-200 bg-white px-3.5 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 cursor-pointer transition;
 }
 
 .input {
-  @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-all placeholder:text-stone-400;
+  @apply w-full rounded-2xl border border-ink-200 bg-white px-3.5 py-2.5 text-base text-ink-900 focus:outline-none focus:ring-4 focus:ring-sun-300/40 focus:border-sun-500 transition placeholder:text-ink-400;
 }
 
 .label {
-  @apply block text-sm font-semibold text-stone-700 mb-1.5;
+  @apply block text-sm font-semibold text-ink-700 mb-1.5;
 }
 
 .helper-text {
-  @apply block text-xs text-stone-500 mt-1 leading-normal;
+  @apply block text-xs text-ink-500 mt-1 leading-normal;
+}
+
+.chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-sun-400);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(17 15 38 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

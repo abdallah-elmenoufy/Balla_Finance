@@ -10,8 +10,8 @@ export default function SetupPage() {
   return (
     <PinForm
       action={setupPin}
-      title="Welcome 👋"
-      subtitle="Set a PIN to protect your finances"
+      title="أهلاً بك"
+      subtitle="اختر رمزاً سرياً يحمي بياناتك المالية"
       confirmField
     />
   );

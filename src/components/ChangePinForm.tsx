@@ -21,7 +21,7 @@ export default function ChangePinForm() {
       </div>
       <div className="col-span-3 flex items-center gap-3">
         <button className="btn" disabled={pending}>Change PIN</button>
-        {state.error && <span className="text-sm text-stone-600">{state.error}</span>}
+        {state.error && <span className="text-sm text-ink-600">{state.error}</span>}
       </div>
     </form>
   );

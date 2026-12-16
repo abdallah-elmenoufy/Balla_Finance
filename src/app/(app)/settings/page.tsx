@@ -27,21 +27,21 @@ export default async function SettingsPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-          الإعدادات والنسخ الاحتياطي (Settings)
+        <h1 className="page-title">
+          الإعدادات والنسخ الاحتياطي
         </h1>
-        <p className="text-sm text-stone-500 mt-1">
+        <p className="text-sm text-ink-500 mt-1">
           إدارة العملات، التصنيفات، حماية التطبيق برقم السري، وتنزيل نسخة احتياطية لأمان بياناتك
         </p>
       </div>
 
       {/* Backup Card */}
-      <div className="card p-6 border-emerald-200 bg-gradient-to-br from-emerald-50/40 to-white shadow-sm space-y-3">
+      <div className="card p-6 border-mint-200 bg-gradient-to-br from-mint-50/40 to-white shadow-sm space-y-3">
         <div className="flex items-center gap-2">
           <span className="text-2xl">💾</span>
-          <h2 className="text-lg font-bold text-stone-900">النسخ الاحتياطي للبيانات (Backup)</h2>
+          <h2 className="text-lg font-display text-ink-900">النسخ الاحتياطي للبيانات (Backup)</h2>
         </div>
-        <p className="text-sm text-stone-600 leading-relaxed">
+        <p className="text-sm text-ink-600 leading-relaxed">
           جميع بياناتك المالية، الحسابات، الديون، وسجل المعاملات محفوظة محلياً بالكامل على جهازك في ملف واحد (<code>data/balla.db</code>).
           قم بتنزيل نسخة احتياطية بانتظام واحتفظ بها على Google Drive أو iCloud لضمان عدم ضياع أي سجل.
         </p>
@@ -53,13 +53,13 @@ export default async function SettingsPage() {
       </div>
 
       {/* Currencies Management */}
-      <div className="card p-6 border-stone-200 shadow-sm space-y-4">
+      <div className="card p-6 border-ink-200 shadow-sm space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-stone-900 flex items-center gap-2">
+          <h2 className="text-lg font-display text-ink-900 flex items-center gap-2">
             <span>💱</span>
             <span>العملات المعتمدة (Currencies)</span>
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-ink-500 mt-0.5">
             يمكنك إضافة أي عملة عربية أو أجنبية لتتبع حساباتك أو ديونك بها
           </p>
         </div>
@@ -68,20 +68,20 @@ export default async function SettingsPage() {
           {currencies.map((c) => (
             <span
               key={c.code}
-              className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-1.5 text-sm font-semibold"
+              className="inline-flex items-center gap-2 rounded-xl border border-ink-200 bg-ink-50 px-3.5 py-1.5 text-sm font-semibold"
             >
               <b>{c.code}</b> ({c.name}) {c.symbol}
               <ConfirmButton
                 action={deleteCurrency.bind(null, c.code)}
                 label="✕"
                 message={`حذف العملة ${c.code}؟ (يعمل فقط إذا لم تكن مستخدمة في أي حساب أو حركة)`}
-                className="text-stone-400 hover:text-red-600 cursor-pointer text-xs p-0.5"
+                className="text-ink-400 hover:text-red-600 cursor-pointer text-xs p-0.5"
               />
             </span>
           ))}
         </div>
 
-        <form action={addCurrency} className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end pt-2 border-t border-stone-100 text-sm">
+        <form action={addCurrency} className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end pt-2 border-t border-ink-100 text-sm">
           <div>
             <label className="label">رمز العملة (الكود)</label>
             <input name="code" maxLength={3} required className="input text-sm uppercase font-bold" placeholder="KWD" />
@@ -99,9 +99,9 @@ export default async function SettingsPage() {
       </div>
 
       {/* Categories Management */}
-      <div className="card p-6 border-stone-200 shadow-sm space-y-4">
+      <div className="card p-6 border-ink-200 shadow-sm space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-stone-900 flex items-center gap-2">
+          <h2 className="text-lg font-display text-ink-900 flex items-center gap-2">
             <span>🏷</span>
             <span>تصنيفات المصروفات والدخل (Categories)</span>
           </h2>
@@ -110,7 +110,7 @@ export default async function SettingsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {(["expense", "income"] as const).map((kind) => (
             <div key={kind} className="space-y-2">
-              <div className="text-sm font-bold text-stone-700">
+              <div className="text-sm font-bold text-ink-700">
                 {kind === "expense" ? "🛒 تصنيفات المصروفات" : "💰 تصنيفات الدخل"}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -119,7 +119,7 @@ export default async function SettingsPage() {
                   .map((c) => (
                     <span
                       key={c.id}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-sm font-medium"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-ink-200 bg-ink-50 px-3 py-1.5 text-sm font-medium"
                       dir="auto"
                     >
                       <span>{c.emoji}</span>
@@ -128,7 +128,7 @@ export default async function SettingsPage() {
                         action={deleteCategory.bind(null, c.id)}
                         label="✕"
                         message={`حذف تصنيف "${c.name}"؟`}
-                        className="text-stone-400 hover:text-red-600 cursor-pointer text-xs p-0.5 mr-1"
+                        className="text-ink-400 hover:text-red-600 cursor-pointer text-xs p-0.5 me-1"
                       />
                     </span>
                   ))}
@@ -137,7 +137,7 @@ export default async function SettingsPage() {
           ))}
         </div>
 
-        <form action={createCategory} className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end pt-3 border-t border-stone-100 text-sm">
+        <form action={createCategory} className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end pt-3 border-t border-ink-100 text-sm">
           <div>
             <label className="label">الأيقونة (Emoji)</label>
             <input name="emoji" className="input text-sm text-center" placeholder="🎁" />
@@ -159,12 +159,12 @@ export default async function SettingsPage() {
 
       {/* Archived Records */}
       {(archivedAccounts.length > 0 || archivedPeople.length > 0) && (
-        <div className="card p-6 border-stone-200 shadow-sm space-y-3">
-          <h2 className="text-lg font-bold text-stone-900 flex items-center gap-2">
+        <div className="card p-6 border-ink-200 shadow-sm space-y-3">
+          <h2 className="text-lg font-display text-ink-900 flex items-center gap-2">
             <span>🗄</span>
             <span>الأرشيف (الحسابات والأشخاص المخفيون)</span>
           </h2>
-          <p className="text-xs text-stone-500">انقر على أي عنصر لإلغاء أرشفته واستعادته للشاشة الرئيسية</p>
+          <p className="text-xs text-ink-500">انقر على أي عنصر لإلغاء أرشفته واستعادته للشاشة الرئيسية</p>
           <div className="flex flex-wrap gap-2 pt-1">
             {archivedAccounts.map((a) => (
               <form key={`a${a.id}`} action={unarchiveAccount.bind(null, a.id)}>
@@ -185,16 +185,16 @@ export default async function SettingsPage() {
       )}
 
       {/* Security & Password */}
-      <div className="card p-6 border-stone-200 shadow-sm space-y-4">
+      <div className="card p-6 border-ink-200 shadow-sm space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-stone-900 flex items-center gap-2">
+          <h2 className="text-lg font-display text-ink-900 flex items-center gap-2">
             <span>🔒</span>
             <span>الأمان وحماية التطبيق</span>
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">تغيير الرقم السري لحماية بياناتك من المتصلين على نفس شبكة الواي فاي</p>
+          <p className="text-xs text-ink-500 mt-0.5">تغيير الرقم السري لحماية بياناتك من المتصلين على نفس شبكة الواي فاي</p>
         </div>
         <ChangePinForm />
-        <div className="pt-3 border-t border-stone-100 flex justify-end">
+        <div className="pt-3 border-t border-ink-100 flex justify-end">
           <form action={logout}>
             <button className="btn-danger text-sm py-2 px-4">🚪 تسجيل الخروج وقفل التطبيق</button>
           </form>

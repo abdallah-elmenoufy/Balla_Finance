@@ -39,46 +39,46 @@ export default async function AccountDetailPage({
   return (
     <div className="space-y-6">
       {/* Breadcrumb Back Link */}
-      <div className="flex items-center gap-2 text-sm text-stone-500">
-        <Link href="/accounts" className="hover:underline flex items-center gap-1 font-semibold text-emerald-800">
-          <span>←</span>
+      <div className="flex items-center gap-2 text-sm text-ink-500">
+        <Link href="/accounts" className="hover:underline flex items-center gap-1 font-semibold text-mint-800">
+          <span>→</span>
           <span>الرجوع إلى قائمة الحسابات والبطاقات</span>
         </Link>
       </div>
 
       {/* Main Account Hero Card */}
-      <div className="card p-6 border-stone-200/90 shadow-sm bg-white space-y-4">
+      <div className="card p-6 border-ink-200/90 shadow-sm bg-white space-y-4">
         <div className="flex items-start justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4">
-            <span className="text-4xl p-3 rounded-2xl bg-stone-50 border border-stone-100 shadow-2xs">
+            <span className="text-4xl p-3 rounded-2xl bg-ink-50 border border-ink-100 shadow-2xs">
               {account.emoji ?? t?.emoji ?? "💼"}
             </span>
             <div>
-              <h1 dir="auto" className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
+              <h1 dir="auto" className="page-title">
                 {account.name}
               </h1>
-              <div className="text-sm text-stone-500 font-medium mt-1">
+              <div className="text-sm text-ink-500 font-medium mt-1">
                 {t?.label ?? account.type} · عملة الحساب: <b>{account.currency}</b>
               </div>
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-end">
             {isCredit ? (
               <div>
-                <div className={`text-2xl sm:text-3xl font-black ${owed > 0 ? "text-red-600" : "text-emerald-700"}`}>
+                <div className={`text-2xl sm:text-3xl font-black ${owed > 0 ? "text-red-600" : "text-mint-700"}`}>
                   {owed > 0 ? fmtMoney(owed, account.currency) : "0.00 " + account.currency}
                 </div>
-                <div className="text-xs font-bold text-stone-500 mt-0.5">
+                <div className="text-xs font-bold text-ink-500 mt-0.5">
                   {owed > 0 ? "مديونية مستحقة عليك للبنك" : "مسددة بالكامل ✓"}
                 </div>
               </div>
             ) : (
               <div>
-                <div className={`text-2xl sm:text-3xl font-black ${account.balance < 0 ? "text-red-600" : "text-emerald-700"}`}>
+                <div className={`text-2xl sm:text-3xl font-black ${account.balance < 0 ? "text-red-600" : "text-mint-700"}`}>
                   {fmtMoney(account.balance, account.currency)}
                 </div>
-                <div className="text-xs font-bold text-stone-500 mt-0.5">
+                <div className="text-xs font-bold text-ink-500 mt-0.5">
                   رصيد نقدي متاح بحوزتك
                 </div>
               </div>
@@ -88,25 +88,25 @@ export default async function AccountDetailPage({
 
         {/* Credit Card Detailed Explanatory Dashboard */}
         {isCredit && (
-          <div className="rounded-2xl bg-amber-50/60 border border-amber-200 p-4 space-y-3">
+          <div className="rounded-2xl bg-sun-50/60 border border-sun-200 p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
               <div>
-                <div className="text-xs text-stone-500 font-semibold">الحد الائتماني الكلي (السقف المسموح)</div>
-                <div className="text-base font-bold text-stone-900 mt-0.5">
+                <div className="text-xs text-ink-500 font-semibold">الحد الائتماني الكلي (السقف المسموح)</div>
+                <div className="text-base font-bold text-ink-900 mt-0.5">
                   {account.credit_limit ? fmtMoney(account.credit_limit, account.currency) : "غير محدد"}
                 </div>
               </div>
 
               <div>
-                <div className="text-xs text-stone-500 font-semibold">المتبقي المتاح للشراء الآن</div>
-                <div className="text-base font-bold text-emerald-700 mt-0.5">
+                <div className="text-xs text-ink-500 font-semibold">المتبقي المتاح للشراء الآن</div>
+                <div className="text-base font-bold text-mint-700 mt-0.5">
                   {availableCredit !== null ? fmtMoney(availableCredit, account.currency) : "غير محدد"}
                 </div>
               </div>
 
               <div>
-                <div className="text-xs text-amber-900 font-semibold">موعد استحقاق السداد لتفادي الفوائد</div>
-                <div className="text-base font-bold text-amber-800 mt-0.5">
+                <div className="text-xs text-sun-900 font-semibold">موعد استحقاق السداد لتفادي الفوائد</div>
+                <div className="text-base font-bold text-sun-800 mt-0.5">
                   {account.due_day ? `يوم ${account.due_day} من كل شهر` : "غير محدد"}
                 </div>
               </div>
@@ -114,15 +114,15 @@ export default async function AccountDetailPage({
 
             {/* Utilization progress */}
             {utilization !== null && (
-              <div className="pt-2 border-t border-amber-200/60 space-y-1">
-                <div className="flex justify-between text-xs text-stone-600">
+              <div className="pt-2 border-t border-sun-200/60 space-y-1">
+                <div className="flex justify-between text-xs text-ink-600">
                   <span>نسبة استخدام الحد: <b>{utilization}%</b></span>
                   <span>{utilization > 70 ? "⚠️ الاستخدام مرتفع، يفضل السداد" : "✓ الاستخدام في الحدود الآمنة"}</span>
                 </div>
-                <div className="w-full bg-stone-200/80 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-ink-200/80 h-2 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
-                      utilization > 70 ? "bg-red-500" : utilization > 40 ? "bg-amber-500" : "bg-emerald-600"
+                      utilization > 70 ? "bg-red-500" : utilization > 40 ? "bg-sun-500" : "bg-mint-600"
                     }`}
                     style={{ width: `${utilization}%` }}
                   />
@@ -135,74 +135,74 @@ export default async function AccountDetailPage({
 
       {/* Credit card: quick owed-amount update, billing cycle, history */}
       {isCredit && (
-        <div className="card p-5 space-y-4 border-amber-200">
-          <h2 className="font-bold text-lg text-stone-900">✏️ تحديث المبلغ المستحق على البطاقة</h2>
+        <div className="card p-5 space-y-4 border-sun-200">
+          <h2 className="font-display text-lg text-ink-900">✏️ تحديث المبلغ المستحق على البطاقة</h2>
           <CardOwedForm cardId={account.id} currency={account.currency} />
 
           {cycle ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm pt-3 border-t border-stone-100">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm pt-3 border-t border-ink-100">
               <div>
-                <div className="text-xs text-stone-500 font-semibold">سدد الفاتورة قبل</div>
+                <div className="text-xs text-ink-500 font-semibold">سدد الفاتورة قبل</div>
                 <div className="font-bold text-red-700">{cycle.due_date} ({cycle.days_left} يوم)</div>
               </div>
               {cycle.last_statement_date && (
                 <div>
-                  <div className="text-xs text-stone-500 font-semibold">كشف الحساب (الفاتورة)</div>
+                  <div className="text-xs text-ink-500 font-semibold">كشف الحساب (الفاتورة)</div>
                   <div className="font-bold">آخر كشف: <span dir="ltr">{cycle.last_statement_date}</span></div>
                   <div className="font-bold">القادم: <span dir="ltr">{cycle.next_statement_date}</span></div>
                 </div>
               )}
               {cycle.buy_today_due_date && (
                 <div>
-                  <div className="text-xs text-stone-500 font-semibold">لو اشتريت اليوم، بدون فوائد حتى</div>
-                  <div className="font-bold text-emerald-700">
+                  <div className="text-xs text-ink-500 font-semibold">لو اشتريت اليوم، بدون فوائد حتى</div>
+                  <div className="font-bold text-mint-700">
                     {cycle.buy_today_due_date} ({cycle.buy_today_free_days} يوم)
                   </div>
                 </div>
               )}
               {cycle.best_buy_day && (
                 <div>
-                  <div className="text-xs text-stone-500 font-semibold">أفضل يوم للشراء</div>
+                  <div className="text-xs text-ink-500 font-semibold">أفضل يوم للشراء</div>
                   <div className="font-bold">يوم {cycle.best_buy_day} من الشهر (أطول فترة سماح)</div>
                 </div>
               )}
             </div>
           ) : (
-            <p className="text-sm text-amber-800">
+            <p className="text-sm text-sun-800">
               أضف يوم الاستحقاق ويوم كشف الحساب من &quot;تعديل بيانات الحساب&quot; لكي يحسب التطبيق مواعيد السداد وفترة السماح.
             </p>
           )}
           {cycle && !cycle.last_statement_date && (
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-ink-500">
               أضف يوم كشف الحساب أيضاً لمعرفة فترة السماح (حتى ~55 يوم) وأفضل يوم للشراء.
             </p>
           )}
 
           {cardUpdates.length > 0 && (
-            <div className="pt-3 border-t border-stone-100">
-              <div className="text-sm font-bold text-stone-800 mb-2">سجل تحديثات المبلغ المستحق</div>
+            <div className="pt-3 border-t border-ink-100">
+              <div className="text-sm font-bold text-ink-800 mb-2">سجل تحديثات المبلغ المستحق</div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-xs text-stone-500 border-b border-stone-200">
-                    <th className="py-2 text-right">التاريخ</th>
-                    <th className="py-2 text-right">المستحق بعد التحديث</th>
-                    <th className="py-2 text-right">الحركة منذ آخر رقم</th>
-                    <th className="py-2 text-right">ملاحظة</th>
+                  <tr className="text-xs text-ink-500 border-b border-ink-200">
+                    <th className="py-2 text-end">التاريخ</th>
+                    <th className="py-2 text-end">المستحق بعد التحديث</th>
+                    <th className="py-2 text-end">الحركة منذ آخر رقم</th>
+                    <th className="py-2 text-end">ملاحظة</th>
                   </tr>
                 </thead>
                 <tbody>
                   {cardUpdates.map((u) => (
-                    <tr key={u.txn_id} className="border-b border-stone-100">
-                      <td className="py-2 text-stone-500">{u.date}</td>
+                    <tr key={u.txn_id} className="border-b border-ink-100">
+                      <td className="py-2 text-ink-500">{u.date}</td>
                       <td className="py-2 font-bold">{fmtMoney(u.owed, account.currency)}</td>
-                      <td className={`py-2 font-bold ${u.change > 0 ? "text-red-600" : "text-emerald-700"}`}>
+                      <td className={`py-2 font-bold ${u.change > 0 ? "text-red-600" : "text-mint-700"}`}>
                         {u.change > 0 ? "+" : "−"}
                         {fmtMoney(Math.abs(u.change), account.currency)}
-                        <span className="text-xs text-stone-500 font-normal">
+                        <span className="text-xs text-ink-500 font-normal">
                           {u.change > 0 ? " مصروفات جديدة" : " سداد / استرداد"}
                         </span>
                       </td>
-                      <td className="py-2 text-stone-500" dir="auto">{u.note ?? ""}</td>
+                      <td className="py-2 text-ink-500" dir="auto">{u.note ?? ""}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -214,12 +214,12 @@ export default async function AccountDetailPage({
 
       {/* Edit Form Accordion & Archive Action */}
       <div className="flex gap-3 flex-wrap">
-        <details className="card p-5 flex-1 min-w-72 border-stone-200">
-          <summary className="cursor-pointer font-bold text-base text-emerald-800 flex items-center justify-between">
+        <details className="card p-5 flex-1 min-w-72 border-ink-200">
+          <summary className="cursor-pointer font-bold text-base text-mint-800 flex items-center justify-between">
             <span>✏️ تعديل بيانات الحساب / حدود السداد</span>
-            <span className="text-xs text-stone-400 font-normal">انقر للتعديل</span>
+            <span className="text-xs text-ink-400 font-normal">انقر للتعديل</span>
           </summary>
-          <div className="mt-4 pt-4 border-t border-stone-100">
+          <div className="mt-4 pt-4 border-t border-ink-100">
             <AccountForm
               action={updateAccount.bind(null, account.id)}
               currencies={currencies}
@@ -243,43 +243,43 @@ export default async function AccountDetailPage({
       {/* Account Ledger Table */}
       <div className="card p-5 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-bold text-lg text-stone-900">سجل حركات الحساب (Ledger)</h2>
-          <span className="text-xs text-stone-400">{ledger.length} حركة مسجلة</span>
+          <h2 className="font-display text-lg text-ink-900">سجل حركات الحساب (Ledger)</h2>
+          <span className="text-xs text-ink-400">{ledger.length} حركة مسجلة</span>
         </div>
 
         {ledger.length === 0 ? (
-          <p className="text-base text-stone-400 py-10 text-center">لا توجد حركات مسجلة على هذا الحساب بعد</p>
+          <p className="text-base text-ink-400 py-10 text-center">لا توجد حركات مسجلة على هذا الحساب بعد</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-base">
               <thead>
-                <tr className="text-left text-xs font-bold text-stone-500 border-b border-stone-200">
-                  <th className="py-2.5 pr-3">التاريخ</th>
-                  <th className="py-2.5 pr-3">البيان والتفاصيل</th>
-                  <th className="py-2.5 pr-3 text-right">الحركة (وارد / صادر)</th>
-                  <th className="py-2.5 text-right">الرصيد بعد الحركة</th>
+                <tr className="text-start text-xs font-bold text-ink-500 border-b border-ink-200">
+                  <th className="py-2.5 pe-3">التاريخ</th>
+                  <th className="py-2.5 pe-3">البيان والتفاصيل</th>
+                  <th className="py-2.5 pe-3 text-end">الحركة (وارد / صادر)</th>
+                  <th className="py-2.5 text-end">الرصيد بعد الحركة</th>
                 </tr>
               </thead>
               <tbody>
                 {ledger.map((e) => (
-                  <tr key={e.txn.id} className="border-b border-stone-100 hover:bg-stone-50 transition-colors">
-                    <td className="py-3 pr-3 whitespace-nowrap text-stone-500 text-sm">{e.txn.date}</td>
-                    <td className="py-3 pr-3" dir="auto">
-                      <div className="font-semibold text-stone-900">
+                  <tr key={e.txn.id} className="border-b border-ink-100 hover:bg-ink-50 transition-colors">
+                    <td className="py-3 pe-3 whitespace-nowrap text-ink-500 text-sm">{e.txn.date}</td>
+                    <td className="py-3 pe-3" dir="auto">
+                      <div className="font-semibold text-ink-900">
                         {e.txn.description ??
                           (e.txn.type === "transfer"
-                            ? `${e.txn.account_name} → ${e.txn.to_account_name}`
+                            ? `${e.txn.account_name} ← ${e.txn.to_account_name}`
                             : e.txn.category_name ?? e.txn.type)}
                       </div>
-                      {e.txn.payee && <div className="text-xs text-stone-500">المستفيد: {e.txn.payee}</div>}
+                      {e.txn.payee && <div className="text-xs text-ink-500">المستفيد: {e.txn.payee}</div>}
                     </td>
-                    <td className="py-3 pr-3 text-right whitespace-nowrap">
-                      <span className={`font-bold ${e.delta >= 0 ? "text-emerald-700" : "text-red-600"}`}>
+                    <td className="py-3 pe-3 text-end whitespace-nowrap">
+                      <span className={`font-bold ${e.delta >= 0 ? "text-mint-700" : "text-red-600"}`}>
                         {e.delta >= 0 ? "+" : "−"}
                         {fmtMoney(Math.abs(e.delta), account.currency)}
                       </span>
                     </td>
-                    <td className="py-3 text-right whitespace-nowrap font-bold text-stone-900">
+                    <td className="py-3 text-end whitespace-nowrap font-bold text-ink-900">
                       {isCredit && e.balance < 0 ? (
                         <span className="text-red-600">عليك {fmtMoney(-e.balance, account.currency)}</span>
                       ) : (

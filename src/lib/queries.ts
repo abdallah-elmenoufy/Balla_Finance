@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { cardCycle } from "./cardCycle";
 import { todayISO } from "./money";
+import { computeMomentum, type Momentum } from "./momentum";
 import type {
   AccountWithBalance,
   AnalyticsData,
@@ -973,4 +974,30 @@ export function getAnalyticsData(
     },
     topCategories,
   };
+}
+
+/** Monthly repayment totals per debt currency, for the momentum strip on the dashboard. */
+export function getRepaymentMomentum(today = todayISO()): Momentum[] {
+  const rows = db()
+    .prepare(
+      `SELECT t.person_currency AS currency, substr(t.date, 1, 7) AS ym, SUM(t.person_amount) AS repaid
+       FROM transactions t JOIN people p ON p.id = t.person_id
+       WHERE p.initial_type != 'receivable' AND t.person_currency IS NOT NULL
+         AND (t.type = 'person_out' OR (t.type = 'expense' AND t.person_id IS NOT NULL))
+       GROUP BY t.person_currency, ym`
+    )
+    .all() as { currency: string; ym: string; repaid: number }[];
+
+  const byCurrency = new Map<string, Map<string, number>>();
+  for (const r of rows) {
+    if (!byCurrency.has(r.currency)) byCurrency.set(r.currency, new Map());
+    byCurrency.get(r.currency)!.set(r.ym, r.repaid);
+  }
+
+  const currentYm = today.slice(0, 7);
+  return getOverallDebtSummaries()
+    .filter((s) => s.total_debt_original > 0)
+    .map((s) =>
+      computeMomentum(s.currency, byCurrency.get(s.currency) ?? new Map(), s.total_remaining, currentYm)
+    );
 }

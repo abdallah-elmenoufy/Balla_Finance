@@ -38,25 +38,25 @@ export default async function TransactionsPage({
       {/* Page Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-            سجل العمليات المالية (Transactions)
+          <h1 className="page-title">
+            سجل العمليات المالية
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="text-sm text-ink-500 mt-1">
             تسجيل وتصفية وتعديل كافة المصروفات، الإيرادات، سداد الديون، والتحويلات
           </p>
         </div>
       </div>
 
       {/* New Transaction Form Accordion */}
-      <details className="card p-5 border-emerald-300 shadow-sm" open={!hasFilter}>
-        <summary className="cursor-pointer font-bold text-emerald-800 text-base sm:text-lg flex items-center justify-between">
+      <details className="card p-5 border-mint-300 shadow-sm" open={!hasFilter}>
+        <summary className="cursor-pointer font-bold text-mint-800 text-base sm:text-lg flex items-center justify-between">
           <span className="flex items-center gap-2">
             <span>➕</span>
             <span>تسجيل عملية مالية جديدة</span>
           </span>
-          <span className="text-xs text-stone-400 font-normal">انقر لفتح / إغلاق النموذج</span>
+          <span className="text-xs text-ink-400 font-normal">انقر لفتح / إغلاق النموذج</span>
         </summary>
-        <div className="mt-5 pt-4 border-t border-stone-100">
+        <div className="mt-5 pt-4 border-t border-ink-100">
           <TxnForm
             accounts={accounts}
             people={people}
@@ -70,7 +70,7 @@ export default async function TransactionsPage({
       </details>
 
       {/* Filter Toolbar */}
-      <form className="card p-4 sm:p-5 flex flex-wrap gap-3 items-end text-sm border-stone-200">
+      <form className="card p-4 sm:p-5 flex flex-wrap gap-3 items-end text-sm border-ink-200">
         <div className="flex-1 min-w-36">
           <label className="label">الشهر</label>
           <input
@@ -118,7 +118,7 @@ export default async function TransactionsPage({
           {hasFilter && (
             <a
               href="/transactions"
-              className="text-xs text-stone-500 hover:text-red-600 hover:underline px-2 py-2"
+              className="text-xs text-ink-500 hover:text-red-600 hover:underline px-2 py-2"
             >
               إلغاء الفلتر ✕
             </a>
@@ -129,8 +129,8 @@ export default async function TransactionsPage({
       {/* Transactions Table Card */}
       <div className="card p-5 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-bold text-lg text-stone-900">قائمة العمليات المسجلة</h2>
-          <span className="text-xs text-stone-400 font-semibold">{txns.length} عملية</span>
+          <h2 className="font-display text-lg text-ink-900">قائمة العمليات المسجلة</h2>
+          <span className="text-xs text-ink-400 font-semibold">{txns.length} عملية</span>
         </div>
         <TxnTable txns={txns} showActions={true} />
       </div>

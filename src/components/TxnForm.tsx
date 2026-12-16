@@ -149,8 +149,8 @@ export default function TxnForm({
               onClick={() => setType(t)}
               className={`rounded-xl px-4 py-2 text-sm sm:text-base font-semibold border cursor-pointer transition-all shadow-2xs ${
                 type === t
-                  ? "bg-emerald-700 text-white border-emerald-700 shadow-xs"
-                  : "bg-white border-stone-200 text-stone-700 hover:border-emerald-600 hover:bg-stone-50"
+                  ? "bg-mint-700 text-white border-mint-700 shadow-xs"
+                  : "bg-white border-ink-200 text-ink-700 hover:border-mint-600 hover:bg-ink-50"
               }`}
             >
               {TXN_TYPE_LABELS[t]}
@@ -158,7 +158,7 @@ export default function TxnForm({
           ))}
         </div>
         <input type="hidden" name="type" value={type} />
-        <div className="text-xs text-stone-600 bg-stone-50 border border-stone-200/80 p-2.5 rounded-xl mt-1">
+        <div className="text-xs text-ink-600 bg-ink-50 border border-ink-200/80 p-2.5 rounded-xl mt-1">
           {TYPE_DESCRIPTIONS[type]}
         </div>
       </div>
@@ -263,29 +263,29 @@ export default function TxnForm({
 
       {/* Cross-Currency Debt Repayment Banner */}
       {showPersonAmount && (
-        <div className="col-span-1 sm:col-span-2 bg-amber-50/90 border border-amber-300 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs font-bold text-amber-950">
+        <div className="col-span-1 sm:col-span-2 bg-sun-50/90 border border-sun-300 rounded-2xl p-4 space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold text-sun-950">
             <span className="flex items-center gap-1.5">
               <span>💱</span>
               <span>تحويل وصرف عملات لسداد الدين: ({effPersonCur}) مقابل حسابك ({accCur})</span>
             </span>
-            <span className="text-[11px] bg-amber-200/90 px-2.5 py-0.5 rounded-full font-bold">
+            <span className="text-[11px] bg-sun-200/90 px-2.5 py-0.5 rounded-full font-bold">
               حساب ثنائي الاتجاه
             </span>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-sm font-bold text-stone-700 font-mono">سعر الصرف: 1 {effPersonCur} =</span>
+            <span className="text-sm font-bold text-ink-700 num">سعر الصرف: 1 {effPersonCur} =</span>
             <input
               type="number"
               step="any"
               name="exchange_rate"
               value={exchangeRate}
               onChange={(e) => handleRateChange(e.target.value)}
-              className="input text-base font-black font-mono py-1.5 px-3 w-28 bg-white border-amber-300"
+              className="input text-base font-black num py-1.5 px-3 w-28 bg-white border-sun-300"
               placeholder="50.00"
             />
-            <span className="text-sm font-bold text-stone-700">{accCur}</span>
-            <span className="text-xs text-stone-500">
+            <span className="text-sm font-bold text-ink-700">{accCur}</span>
+            <span className="text-xs text-ink-500">
               (تعديل أي من المبلغين يحسب الآخر فوراً بهذا السعر)
             </span>
           </div>
@@ -304,7 +304,7 @@ export default function TxnForm({
             inputMode="decimal"
             value={amountVal}
             onChange={(e) => handleAmountChange(e.target.value)}
-            className="input text-lg font-black font-mono"
+            className="input text-lg font-black num"
             placeholder="0.00"
             required
           />
@@ -322,7 +322,7 @@ export default function TxnForm({
             name="to_amount"
             inputMode="decimal"
             defaultValue={major(initial?.to_amount, initial?.to_account_currency)}
-            className="input text-lg font-black font-mono"
+            className="input text-lg font-black num"
             placeholder="0.00"
             required
           />
@@ -358,7 +358,7 @@ export default function TxnForm({
             inputMode="decimal"
             value={personAmountVal}
             onChange={(e) => handlePersonAmountChange(e.target.value)}
-            className="input text-lg font-black font-mono bg-emerald-50/40 border-emerald-300"
+            className="input text-lg font-black num bg-mint-50/40 border-mint-300"
             placeholder="0.00"
             required
           />
