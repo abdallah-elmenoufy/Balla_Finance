@@ -9,6 +9,6 @@ export default async function LoginPage() {
   if (!getPinHash()) redirect("/setup");
   if (await isAuthed()) redirect("/");
   return (
-    <PinForm action={login} title="Balla Finance" subtitle="Enter your PIN to unlock" />
+    <PinForm action={login} title="بلّا" subtitle="كل يوم خطوة أقرب للسداد الكامل" />
   );
 }

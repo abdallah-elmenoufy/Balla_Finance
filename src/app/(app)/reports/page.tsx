@@ -31,10 +31,10 @@ export default async function ReportsPage({
       {/* Page Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-            التقارير المالية الشهرية (Monthly Reports)
+          <h1 className="page-title">
+            التقارير المالية الشهرية
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="text-sm text-ink-500 mt-1">
             كشف حساب تحليلي يوضح دخلك ومصروفاتك الشخصية وما تم سداده من ديون خلال الشهر
           </p>
         </div>
@@ -52,23 +52,23 @@ export default async function ReportsPage({
       </div>
 
       {totals.length === 0 ? (
-        <div className="card p-12 text-center text-stone-400 space-y-2">
+        <div className="card p-12 text-center text-ink-400 space-y-2">
           <span className="text-4xl block">📊</span>
-          <p className="text-lg font-bold text-stone-600">لا توجد حركات مالية مسجلة في شهر {month}</p>
-          <p className="text-sm text-stone-400">سجل حركاتك من شريط العمليات لتوليد التقرير تلقائياً</p>
+          <p className="text-lg font-bold text-ink-600">لا توجد حركات مالية مسجلة في شهر {month}</p>
+          <p className="text-sm text-ink-400">سجل حركاتك من شريط العمليات لتوليد التقرير تلقائياً</p>
         </div>
       ) : (
         totals.map((t) => {
           const net = t.income - (t.expense + t.on_behalf_out);
           return (
-            <div key={t.currency} className="card p-6 space-y-4 border-stone-200 shadow-sm">
-              <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-                <h2 className="text-xl font-bold text-stone-900">
+            <div key={t.currency} className="card p-6 space-y-4 border-ink-200 shadow-sm">
+              <div className="flex items-center justify-between border-b border-ink-100 pb-3">
+                <h2 className="text-xl font-display text-ink-900">
                   ملخص شهر {month} — عملة ({t.currency})
                 </h2>
                 <span
                   className={`text-sm font-bold px-3 py-1 rounded-full ${
-                    net >= 0 ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"
+                    net >= 0 ? "bg-mint-100 text-mint-800" : "bg-red-100 text-red-700"
                   }`}
                 >
                   {net >= 0 ? "فائض مالي: +" : "عجز مالي: "}
@@ -77,9 +77,9 @@ export default async function ReportsPage({
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-base">
-                <div className="rounded-xl bg-emerald-50/60 border border-emerald-100 p-3.5">
-                  <div className="text-xs text-emerald-800 font-semibold">الدخل الإجمالي (Income)</div>
-                  <div className="text-xl font-black text-emerald-700 mt-1">{fmtMoney(t.income, t.currency)}</div>
+                <div className="rounded-xl bg-mint-50/60 border border-mint-100 p-3.5">
+                  <div className="text-xs text-mint-800 font-semibold">الدخل الإجمالي (Income)</div>
+                  <div className="text-xl font-black text-mint-700 mt-1">{fmtMoney(t.income, t.currency)}</div>
                 </div>
 
                 <div className="rounded-xl bg-red-50/60 border border-red-100 p-3.5">
@@ -87,14 +87,14 @@ export default async function ReportsPage({
                   <div className="text-xl font-black text-red-600 mt-1">{fmtMoney(t.expense, t.currency)}</div>
                 </div>
 
-                <div className="rounded-xl bg-purple-50/60 border border-purple-100 p-3.5">
-                  <div className="text-xs text-purple-800 font-semibold">سداد ديون وأمانات (Debt Paid)</div>
-                  <div className="text-xl font-black text-purple-700 mt-1">{fmtMoney(t.on_behalf_out, t.currency)}</div>
+                <div className="rounded-xl bg-dusk-50/60 border border-dusk-100 p-3.5">
+                  <div className="text-xs text-dusk-800 font-semibold">سداد ديون وأمانات (Debt Paid)</div>
+                  <div className="text-xl font-black text-dusk-700 mt-1">{fmtMoney(t.on_behalf_out, t.currency)}</div>
                 </div>
 
-                <div className="rounded-xl bg-stone-50 border border-stone-200 p-3.5">
-                  <div className="text-xs text-stone-600 font-semibold">أمانات مستلمة جديدة</div>
-                  <div className="text-xl font-black text-stone-800 mt-1">{fmtMoney(t.amanah_in, t.currency)}</div>
+                <div className="rounded-xl bg-ink-50 border border-ink-200 p-3.5">
+                  <div className="text-xs text-ink-600 font-semibold">أمانات مستلمة جديدة</div>
+                  <div className="text-xl font-black text-ink-800 mt-1">{fmtMoney(t.amanah_in, t.currency)}</div>
                 </div>
               </div>
             </div>
@@ -110,12 +110,12 @@ export default async function ReportsPage({
         if (rows.length === 0) return null;
 
         return (
-          <div key={cur} className="card p-6 space-y-4 border-stone-200 shadow-sm">
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-              <h2 className="text-lg sm:text-xl font-bold text-stone-900">
+          <div key={cur} className="card p-6 space-y-4 border-ink-200 shadow-sm">
+            <div className="flex items-center justify-between border-b border-ink-100 pb-3">
+              <h2 className="text-lg sm:text-xl font-display text-ink-900">
                 تفصيل المصروفات حسب التصنيف ({cur})
               </h2>
-              <span className="text-sm text-stone-500 font-medium">
+              <span className="text-sm text-ink-500 font-medium">
                 الإجمالي: <b>{fmtMoney(totalExpenses, cur)}</b>
               </span>
             </div>
@@ -126,18 +126,18 @@ export default async function ReportsPage({
                 return (
                   <div key={i} className="space-y-1">
                     <div className="flex justify-between items-center text-sm sm:text-base">
-                      <span className="font-bold text-stone-800 flex items-center gap-2" dir="auto">
+                      <span className="font-bold text-ink-800 flex items-center gap-2" dir="auto">
                         <span className="text-lg">{r.category_emoji}</span>
                         <span>{r.category_name ?? "غير مصنف"}</span>
                       </span>
-                      <span className="font-bold text-stone-900">
+                      <span className="font-bold text-ink-900">
                         {fmtMoney(r.total, cur)}{" "}
-                        <span className="text-xs text-stone-400 font-normal mr-1">({pct}%)</span>
+                        <span className="text-xs text-ink-400 font-normal me-1">({pct}%)</span>
                       </span>
                     </div>
-                    <div className="h-2.5 w-full bg-stone-100 rounded-full overflow-hidden">
+                    <div className="h-2.5 w-full bg-ink-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-emerald-600 rounded-full transition-all duration-500"
+                        className="h-full bg-mint-600 rounded-full transition-all duration-500"
                         style={{ width: `${Math.max(2, (r.total / max) * 100)}%` }}
                       />
                     </div>

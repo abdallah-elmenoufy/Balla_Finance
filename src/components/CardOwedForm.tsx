@@ -43,7 +43,7 @@ export default function CardOwedForm({
           name="owed"
           inputMode="decimal"
           required
-          className="input text-lg font-bold font-mono"
+          className="input text-lg font-bold num"
           placeholder="30000"
         />
       </div>
@@ -62,7 +62,7 @@ export default function CardOwedForm({
         <span className="helper-text block mt-1">
           اكتب الإجمالي من تطبيق البنك أو الكشف، والتطبيق يحسب الفرق (مصروفات جديدة أو سداد) تلقائياً بدون إدخال كل عملية.
         </span>
-        {done && <span className="text-xs text-emerald-700 font-bold">✓ تم التحديث</span>}
+        {done && <span className="text-xs text-mint-700 font-bold">✓ تم التحديث</span>}
         {error && <span className="text-xs text-red-600 font-bold">{error}</span>}
       </div>
     </form>

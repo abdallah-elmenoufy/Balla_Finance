@@ -151,7 +151,7 @@ export default function BnplPlanForm({
             value={principal}
             onChange={(e) => setPrincipal(e.target.value)}
             required
-            className="input text-lg font-bold font-mono"
+            className="input text-lg font-bold num"
             placeholder="0.00"
           />
         </div>
@@ -164,7 +164,7 @@ export default function BnplPlanForm({
             step="any"
             value={feesTotal}
             onChange={(e) => setFeesTotal(e.target.value)}
-            className="input text-lg font-bold font-mono"
+            className="input text-lg font-bold num"
             placeholder="0.00"
           />
           <span className="helper-text">تضاف إلى السعر الأصلي لتقسيمها على الأقساط</span>
@@ -180,7 +180,7 @@ export default function BnplPlanForm({
             value={count}
             onChange={(e) => setCount(e.target.value)}
             required
-            className="input text-lg font-bold font-mono w-full sm:w-1/2"
+            className="input text-lg font-bold num w-full sm:w-1/2"
             placeholder="12"
           />
         </div>
@@ -188,13 +188,13 @@ export default function BnplPlanForm({
 
       {/* Total Overview Box */}
       {totalAmount > 0 && (
-        <div className="rounded-2xl bg-stone-50 border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div className="rounded-2xl bg-ink-50 border border-ink-200 p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
           <div>
-            <span className="text-stone-500">الإجمالي الكلي المطلوب سداده: </span>
-            <b className="text-stone-900 text-lg font-mono">
+            <span className="text-ink-500">الإجمالي الكلي المطلوب سداده: </span>
+            <b className="text-ink-900 text-lg num">
               {totalAmount.toLocaleString()} {cur}
             </b>
-            <span className="text-xs text-stone-500 mr-2">
+            <span className="text-xs text-ink-500 me-2">
               (بمتوسط {((totalAmount / (numCount || 1)) || 0).toFixed(2)} {cur} / شهر)
             </span>
           </div>
@@ -203,7 +203,7 @@ export default function BnplPlanForm({
             type="button"
             onClick={() => setCustomSchedule(!customSchedule)}
             className={`btn text-xs py-1.5 px-3.5 cursor-pointer font-bold ${
-              customSchedule ? "bg-purple-700 text-white" : "btn-secondary"
+              customSchedule ? "bg-dusk-700 text-white" : "btn-secondary"
             }`}
           >
             {customSchedule ? "✓ إغلاق تخصيص الأقساط" : "⚙️ تخصيص مواعيد ومبالغ كل قسط"}
@@ -213,13 +213,13 @@ export default function BnplPlanForm({
 
       {/* Interactive Custom Schedule Table */}
       {customSchedule && scheduleItems.length > 0 && (
-        <div className="rounded-2xl border border-purple-300 bg-purple-50/40 p-4 space-y-3">
+        <div className="rounded-2xl border border-dusk-300 bg-dusk-50/40 p-4 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h4 className="font-bold text-purple-950 text-sm">
+              <h4 className="font-bold text-dusk-950 text-sm">
                 جدول الأقساط المخصصة ({scheduleItems.length} قسط)
               </h4>
-              <p className="text-xs text-purple-900/80">
+              <p className="text-xs text-dusk-900/80">
                 يمكنك تعديل موعد أو قيمة أي قسط على حدة لمطابقة جدول فاليو أو سهولة الفعلي
               </p>
             </div>
@@ -227,22 +227,22 @@ export default function BnplPlanForm({
               <button
                 type="button"
                 onClick={autoDistributeDifference}
-                className="text-xs text-purple-800 underline font-bold cursor-pointer"
+                className="text-xs text-dusk-800 underline font-bold cursor-pointer"
               >
                 إعادة توزيع بالتساوي على الكل 🔄
               </button>
             )}
           </div>
 
-          <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
-            <div className="grid grid-cols-12 gap-2 text-xs font-bold text-stone-500 pb-1 border-b border-purple-200">
+          <div className="max-h-72 overflow-y-auto space-y-2 pe-1">
+            <div className="grid grid-cols-12 gap-2 text-xs font-bold text-ink-500 pb-1 border-b border-dusk-200">
               <span className="col-span-2">القسط</span>
               <span className="col-span-5">تاريخ الاستحقاق</span>
               <span className="col-span-5">المبلغ ({cur})</span>
             </div>
             {scheduleItems.map((item, idx) => (
               <div key={item.seq} className="grid grid-cols-12 gap-2 items-center">
-                <span className="col-span-2 text-xs font-bold text-stone-600 font-mono">
+                <span className="col-span-2 text-xs font-bold text-ink-600 num">
                   قسط #{item.seq}
                 </span>
                 <input
@@ -257,7 +257,7 @@ export default function BnplPlanForm({
                   step="any"
                   value={item.amount}
                   onChange={(e) => handleScheduleAmountChange(idx, e.target.value)}
-                  className="col-span-5 input text-xs py-1.5 px-2 font-mono font-bold"
+                  className="col-span-5 input text-xs py-1.5 px-2 num font-bold"
                   placeholder="0.00"
                   required
                 />
@@ -266,12 +266,12 @@ export default function BnplPlanForm({
           </div>
 
           {/* Sum check alert */}
-          <div className="flex items-center justify-between text-xs pt-2 border-t border-purple-200 font-bold">
-            <span className="text-stone-600">
-              مجموع مبالغ الأقساط: <b className="font-mono text-stone-900">{scheduleSum.toLocaleString()} {cur}</b>
+          <div className="flex items-center justify-between text-xs pt-2 border-t border-dusk-200 font-bold">
+            <span className="text-ink-600">
+              مجموع مبالغ الأقساط: <b className="num text-ink-900">{scheduleSum.toLocaleString()} {cur}</b>
             </span>
             {isBalanced ? (
-              <span className="text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+              <span className="text-mint-700 bg-mint-100 px-2.5 py-0.5 rounded-full">
                 ✓ متطابق مع إجمالي السعر تماماً
               </span>
             ) : (
@@ -290,7 +290,7 @@ export default function BnplPlanForm({
       )}
 
       <div className="pt-2">
-        <button className="btn w-full py-3 text-lg font-bold bg-purple-700 hover:bg-purple-800 text-white">
+        <button className="btn w-full py-3 text-lg font-bold bg-dusk-700 hover:bg-dusk-800 text-white">
           حفظ وتثبيت خطة التقسيط والأقساط 🧾
         </button>
       </div>

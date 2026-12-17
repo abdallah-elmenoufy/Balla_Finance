@@ -56,55 +56,55 @@ export default async function PersonPage({
 
   return (
     <div className="space-y-4">
-      <div className="text-sm text-stone-500">
-        <Link href="/people" className="hover:underline flex items-center gap-1 font-semibold text-emerald-800">
-          <span>←</span>
+      <div className="text-sm text-ink-500">
+        <Link href="/people" className="hover:underline flex items-center gap-1 font-semibold text-mint-800">
+          <span>→</span>
           <span>الرجوع إلى قائمة الأشخاص والديون</span>
         </Link>
       </div>
 
       {/* Hero Person Card */}
-      <div className="card p-5 space-y-4 border-stone-200 bg-white">
+      <div className="card p-5 space-y-4 border-ink-200 bg-white">
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-2xl">{isReceivable ? "💼" : "🤝"}</span>
-              <h1 dir="auto" className="text-xl sm:text-2xl font-bold text-stone-900">
+              <h1 dir="auto" className="page-title">
                 {person.name}
               </h1>
               <span
                 className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
-                  isReceivable ? "bg-teal-100 text-teal-800" : "bg-amber-100 text-amber-900"
+                  isReceivable ? "bg-teal-100 text-teal-800" : "bg-sun-100 text-sun-900"
                 }`}
               >
                 {isReceivable ? "أموال مستحقة لك عنده" : "أمانة ودين في ذمتك له"}
               </span>
               {isSettled ? (
-                <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
+                <span className="text-xs bg-mint-100 text-mint-800 font-bold px-2.5 py-0.5 rounded-full">
                   خالص بالكامل ✓
                 </span>
               ) : (
-                <span className="text-xs bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full">
+                <span className="text-xs bg-sun-100 text-sun-800 font-bold px-2.5 py-0.5 rounded-full">
                   {progress}% {isReceivable ? "تم تحصيله" : "تم سداده"}
                 </span>
               )}
             </div>
             {person.note && (
-              <div dir="auto" className="text-sm text-stone-500 mt-1">
+              <div dir="auto" className="text-sm text-ink-500 mt-1">
                 {person.note}
               </div>
             )}
           </div>
 
-          <div className="text-right">
+          <div className="text-end">
             <div
               className={`text-2xl font-black ${
-                isSettled ? "text-emerald-700" : isReceivable ? "text-emerald-800" : "text-amber-800"
+                isSettled ? "text-mint-700" : isReceivable ? "text-mint-800" : "text-sun-800"
               }`}
             >
               {fmtMoney(remaining, cur)}
             </div>
-            <div className="text-xs text-stone-500 mt-0.5">
+            <div className="text-xs text-ink-500 mt-0.5">
               {isSettled
                 ? isReceivable
                   ? "تم تحصيل المبلغ بالكامل"
@@ -117,8 +117,8 @@ export default async function PersonPage({
         </div>
 
         {/* Progress Bar */}
-        <div className="space-y-1.5 pt-2 border-t border-stone-100">
-          <div className="flex justify-between text-xs text-stone-500">
+        <div className="space-y-1.5 pt-2 border-t border-ink-100">
+          <div className="flex justify-between text-xs text-ink-500">
             <span>
               {isReceivable ? "تم تحصيله: " : "تم سداده: "}
               <b>{fmtMoney(repaidOrCollected, cur)}</b>
@@ -128,10 +128,10 @@ export default async function PersonPage({
               <b>{fmtMoney(totalOriginal, cur)}</b>
             </span>
           </div>
-          <div className="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
+          <div className="w-full bg-ink-100 h-2 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                isReceivable ? "bg-teal-600" : "bg-emerald-600"
+                isReceivable ? "bg-teal-600" : "bg-mint-600"
               }`}
               style={{ width: `${progress}%` }}
             />
@@ -146,7 +146,7 @@ export default async function PersonPage({
         </Link>
 
         <details className="card p-3 flex-1 min-w-64">
-          <summary className="cursor-pointer text-sm font-semibold text-emerald-800">
+          <summary className="cursor-pointer text-sm font-semibold text-mint-800">
             ✏️ تعديل بيانات الشخص والدين الأصلي
           </summary>
           <form action={updatePerson.bind(null, person.id)} className="mt-3 grid grid-cols-2 gap-2 text-sm">
@@ -176,7 +176,7 @@ export default async function PersonPage({
                 type="number"
                 step="any"
                 defaultValue={person.initial_debt ? person.initial_debt / 100 : ""}
-                className="input font-mono"
+                className="input num"
               />
             </div>
             <div>
@@ -212,46 +212,46 @@ export default async function PersonPage({
 
       {/* Ledger Table */}
       <div className="card p-4">
-        <h2 className="font-semibold text-stone-900 mb-2">سجل الحركات وكشف السداد (Ledger)</h2>
+        <h2 className="font-semibold text-ink-900 mb-2">سجل الحركات وكشف السداد (Ledger)</h2>
         {ledger.length === 0 ? (
-          <p className="text-sm text-stone-500 py-6 text-center">
+          <p className="text-sm text-ink-500 py-6 text-center">
             لا توجد حركات مسجلة بعد — سجل أول دفعة سداد من الزر السريع أو صفحة العمليات.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-stone-500 border-b border-stone-200">
-                  <th className="py-2 pr-3 font-medium">التاريخ</th>
-                  <th className="py-2 pr-3 font-medium">البيان</th>
-                  <th className="py-2 pr-3 font-medium text-right">سداد (−) / دين (+)</th>
-                  <th className="py-2 font-medium text-right">المتبقي</th>
+                <tr className="text-start text-xs text-ink-500 border-b border-ink-200">
+                  <th className="py-2 pe-3 font-medium">التاريخ</th>
+                  <th className="py-2 pe-3 font-medium">البيان</th>
+                  <th className="py-2 pe-3 font-medium text-end">سداد (−) / دين (+)</th>
+                  <th className="py-2 font-medium text-end">المتبقي</th>
                 </tr>
               </thead>
               <tbody>
                 {[...ledger].reverse().map((e) => (
-                  <tr key={e.txn.id} className="border-b border-stone-100 hover:bg-stone-50">
-                    <td className="py-2 pr-3 whitespace-nowrap text-stone-500">{e.txn.date}</td>
-                    <td className="py-2 pr-3" dir="auto">
-                      <div className="font-medium text-stone-900">
+                  <tr key={e.txn.id} className="border-b border-ink-100 hover:bg-ink-50">
+                    <td className="py-2 pe-3 whitespace-nowrap text-ink-500">{e.txn.date}</td>
+                    <td className="py-2 pe-3" dir="auto">
+                      <div className="font-medium text-ink-900">
                         {e.txn.description ??
                           (e.txn.type === "person_out" ? "سداد دفعة" : e.txn.type)}
                       </div>
-                      <div className="text-xs text-stone-400">
+                      <div className="text-xs text-ink-400">
                         عبر: {e.txn.account_name ?? "كاش"}
                       </div>
                     </td>
-                    <td className="py-2 pr-3 text-right whitespace-nowrap">
+                    <td className="py-2 pe-3 text-end whitespace-nowrap">
                       <span
                         className={`font-semibold ${
-                          e.delta < 0 ? "text-emerald-700" : "text-amber-800"
+                          e.delta < 0 ? "text-mint-700" : "text-sun-800"
                         }`}
                       >
                         {e.delta < 0 ? "−" : "+"}
                         {fmtMoney(Math.abs(e.delta), e.txn.person_currency ?? cur)}
                       </span>
                     </td>
-                    <td className="py-2 text-right whitespace-nowrap font-bold text-stone-900">
+                    <td className="py-2 text-end whitespace-nowrap font-bold text-ink-900">
                       {fmtMoney(Math.abs(e.balance), e.txn.person_currency ?? cur)}
                     </td>
                   </tr>

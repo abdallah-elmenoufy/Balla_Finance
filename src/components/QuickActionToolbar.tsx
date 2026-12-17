@@ -14,7 +14,8 @@ import { fmtMoney, todayISO } from "@/lib/money";
 import { createTxn } from "@/app/actions/transactions";
 
 export interface QuickPayTarget {
-  type: "person" | "card" | "collect";
+  /** "debt" opens the repayment form without picking a person first. */
+  type: "person" | "card" | "collect" | "debt";
   id: number;
   name: string;
   amount?: number;
@@ -135,6 +136,8 @@ export default function QuickActionToolbar({
           setPersonAmountInput(amtMajor);
         }
         openModal("collect");
+      } else if (externalTrigger.type === "debt") {
+        openModal("debt");
       } else if (externalTrigger.type === "card") {
         setSelectedCardId(String(externalTrigger.id));
         if (externalTrigger.amount) {
@@ -181,75 +184,40 @@ export default function QuickActionToolbar({
 
   return (
     <>
-      {/* Quick Action Toolbar Buttons */}
-      <div className="card p-4 sm:p-5 bg-white border-stone-200/90 shadow-sm">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-xs sm:text-sm font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
-            <span>⚡</span>
-            <span>شريط العمليات السريعة بضغطة زر واحدة (Quick Actions)</span>
-          </span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      {/* Quick actions: paying debt leads, everyday bookkeeping follows */}
+      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="عمليات سريعة">
+        {(
+          [
+            { type: "debt", label: "سداد دفعة دين", icon: "🤝", cls: "btn-sun" },
+            { type: "collect", label: "تحصيل مستحق لي", icon: "📥", cls: "btn-secondary" },
+            { type: "card", label: "سداد بطاقة", icon: "💳", cls: "btn-secondary" },
+            { type: "expense", label: "مصروف", icon: "🛒", cls: "btn-secondary" },
+            { type: "income", label: "دخل", icon: "💰", cls: "btn-secondary" },
+            { type: "transfer", label: "تحويل", icon: "🔄", cls: "btn-secondary" },
+          ] as const
+        ).map((b) => (
           <button
-            onClick={() => openModal("debt")}
-            className="flex items-center justify-center gap-2 p-3 rounded-2xl border border-emerald-300 bg-emerald-50/80 text-emerald-950 font-bold text-sm sm:text-base hover:bg-emerald-100 hover:border-emerald-400 transition-all cursor-pointer shadow-2xs"
+            key={b.type}
+            type="button"
+            onClick={() => openModal(b.type)}
+            className={`${b.cls} text-sm py-2 px-3.5`}
           >
-            <span className="text-xl">🤝</span>
-            <span>سداد دين أمانة</span>
+            <span aria-hidden="true">{b.icon}</span>
+            {b.label}
           </button>
-
-          <button
-            onClick={() => openModal("collect")}
-            className="flex items-center justify-center gap-2 p-3 rounded-2xl border border-teal-300 bg-teal-50/80 text-teal-950 font-bold text-sm sm:text-base hover:bg-teal-100 hover:border-teal-400 transition-all cursor-pointer shadow-2xs"
-          >
-            <span className="text-xl">📥</span>
-            <span>تحصيل مستحق لي</span>
-          </button>
-
-          <button
-            onClick={() => openModal("card")}
-            className="flex items-center justify-center gap-2 p-3 rounded-2xl border border-amber-300 bg-amber-50/80 text-amber-950 font-bold text-sm sm:text-base hover:bg-amber-100 hover:border-amber-400 transition-all cursor-pointer shadow-2xs"
-          >
-            <span className="text-xl">💳</span>
-            <span>سداد بطاقة</span>
-          </button>
-
-          <button
-            onClick={() => openModal("expense")}
-            className="flex items-center justify-center gap-2 p-3 rounded-2xl border border-red-200 bg-red-50/60 text-red-950 font-semibold text-sm sm:text-base hover:bg-red-100 hover:border-red-300 transition-all cursor-pointer shadow-2xs"
-          >
-            <span className="text-xl">🛒</span>
-            <span>مصروف سريع</span>
-          </button>
-
-          <button
-            onClick={() => openModal("income")}
-            className="flex items-center justify-center gap-2 p-3 rounded-2xl border border-stone-200 bg-stone-50 text-stone-900 font-semibold text-sm sm:text-base hover:bg-stone-100 transition-all cursor-pointer shadow-2xs"
-          >
-            <span className="text-xl">💰</span>
-            <span>دخل جديد</span>
-          </button>
-
-          <button
-            onClick={() => openModal("transfer")}
-            className="flex items-center justify-center gap-2 p-3 rounded-2xl border border-stone-200 bg-stone-50 text-stone-900 font-semibold text-sm sm:text-base hover:bg-stone-100 transition-all cursor-pointer shadow-2xs"
-          >
-            <span className="text-xl">🔄</span>
-            <span>تحويل رصيد</span>
-          </button>
-        </div>
+        ))}
       </div>
 
       {/* Accessible Native <dialog> Modal with Large Comfortable Controls */}
       <dialog
         ref={dialogRef}
         onCancel={closeModal}
-        className="backdrop:bg-stone-900/60 backdrop:backdrop-blur-xs rounded-3xl p-0 border border-stone-300 shadow-2xl w-full max-w-lg m-auto"
+        className="rounded-3xl p-0 border-0 shadow-2xl w-[calc(100%-2rem)] max-w-lg m-auto open:animate-rise"
       >
-        <div className="p-6 sm:p-7 space-y-4 bg-white" dir="auto">
+        <div className="p-6 sm:p-7 space-y-4 bg-white">
           {/* Modal Header */}
-          <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-            <h3 className="font-black text-xl text-stone-900 flex items-center gap-2">
+          <div className="flex items-center justify-between border-b border-ink-100 pb-3">
+            <h3 className="font-display text-2xl text-ink-900 flex items-center gap-2">
               {modalType === "debt" && <span>🤝 سداد دفعة من دين أمانة عائلية</span>}
               {modalType === "collect" && <span>📥 تحصيل دفعة من مستحقاتك بالخارج</span>}
               {modalType === "card" && <span>💳 سداد مستحقات بطاقة ائتمانية</span>}
@@ -259,7 +227,7 @@ export default function QuickActionToolbar({
             </h3>
             <button
               onClick={closeModal}
-              className="text-stone-400 hover:text-stone-700 p-1.5 rounded-xl text-xl cursor-pointer"
+              className="text-ink-400 hover:text-ink-700 p-1.5 rounded-xl text-xl cursor-pointer"
             >
               ✕
             </button>
@@ -307,7 +275,7 @@ export default function QuickActionToolbar({
                 </div>
 
                 {targetDebtPerson && (
-                  <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-950 flex justify-between items-center">
+                  <div className="rounded-2xl bg-mint-50 border border-mint-200 p-3 text-sm text-mint-950 flex justify-between items-center">
                     <span>
                       المتبقي لسداد هذا الدين: <b>{fmtMoney(targetDebtPerson.remaining, targetDebtPerson.currency)}</b>
                     </span>
@@ -322,7 +290,7 @@ export default function QuickActionToolbar({
                           setPersonAmountInput(remMajor);
                         }
                       }}
-                      className="text-emerald-800 underline font-black cursor-pointer text-sm"
+                      className="text-mint-800 underline font-black cursor-pointer text-sm"
                     >
                       سداد كامل الدين المتبقي
                     </button>
@@ -356,32 +324,32 @@ export default function QuickActionToolbar({
                 {/* Cross-Currency Converter (سداد دين دولاري بالجنيه المصري أو العكس) */}
                 {isCrossCurrency ? (
                   <div className="space-y-3 pt-1">
-                    <div className="bg-amber-50/90 border border-amber-300 rounded-2xl p-3.5 space-y-2.5">
-                      <div className="flex items-center justify-between text-xs font-bold text-amber-950">
+                    <div className="bg-sun-50/90 border border-sun-300 rounded-2xl p-3.5 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs font-bold text-sun-950">
                         <span className="flex items-center gap-1.5">
                           <span>💱</span>
                           <span>سداد دين بعملة ({personCur}) من حساب بعملة ({accCur})</span>
                         </span>
-                        <span className="text-[11px] bg-amber-200/90 px-2 py-0.5 rounded-full font-bold">
+                        <span className="text-[11px] bg-sun-200/90 px-2 py-0.5 rounded-full font-bold">
                           تحويل تلقائي
                         </span>
                       </div>
                       <div>
-                        <label className="text-xs font-bold text-amber-900 block mb-1">
+                        <label className="text-xs font-bold text-sun-900 block mb-1">
                           سعر تحويل العملة (1 {personCur} = كم {accCur}؟)
                         </label>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-stone-700 font-mono">1 {personCur} =</span>
+                          <span className="text-sm font-bold text-ink-700 num">1 {personCur} =</span>
                           <input
                             type="number"
                             step="any"
                             value={exchangeRate}
                             onChange={(e) => handleRateChange(e.target.value)}
-                            className="input text-base font-black font-mono py-1.5 px-3 w-28 bg-white border-amber-300"
+                            className="input text-base font-black num py-1.5 px-3 w-28 bg-white border-sun-300"
                             placeholder="50.00"
                             required
                           />
-                          <span className="text-sm font-bold text-stone-700">{accCur}</span>
+                          <span className="text-sm font-bold text-ink-700">{accCur}</span>
                         </div>
                       </div>
                     </div>
@@ -396,7 +364,7 @@ export default function QuickActionToolbar({
                           <button
                             type="button"
                             onClick={() => handlePersonAmountChange(String(targetDebtPerson.remaining / 100))}
-                            className="text-xs text-emerald-800 underline font-bold cursor-pointer"
+                            className="text-xs text-mint-800 underline font-bold cursor-pointer"
                           >
                             كامل المتبقي ({fmtMoney(targetDebtPerson.remaining, personCur)})
                           </button>
@@ -407,7 +375,7 @@ export default function QuickActionToolbar({
                         step="any"
                         value={personAmountInput}
                         onChange={(e) => handlePersonAmountChange(e.target.value)}
-                        className="input text-xl font-black font-mono py-2.5 border-emerald-400 bg-emerald-50/30"
+                        className="input text-xl font-black num py-2.5 border-mint-400 bg-mint-50/30"
                         placeholder="0.00"
                         required
                         autoFocus
@@ -418,7 +386,7 @@ export default function QuickActionToolbar({
                             key={v}
                             type="button"
                             onClick={() => handlePersonAmountChange(String(v))}
-                            className="text-xs font-bold bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 cursor-pointer"
+                            className="text-xs font-bold bg-ink-100 hover:bg-ink-200 px-3 py-1.5 rounded-xl border border-ink-300 text-ink-700 cursor-pointer"
                           >
                             +{v} {personCur}
                           </button>
@@ -436,7 +404,7 @@ export default function QuickActionToolbar({
                         step="any"
                         value={amountInput}
                         onChange={(e) => handleAccountAmountChange(e.target.value)}
-                        className="input text-xl font-black font-mono py-2.5"
+                        className="input text-xl font-black num py-2.5"
                         placeholder="0.00"
                         required
                       />
@@ -446,7 +414,7 @@ export default function QuickActionToolbar({
                             key={v}
                             type="button"
                             onClick={() => handleAccountAmountChange(String(v))}
-                            className="text-xs font-bold bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 cursor-pointer"
+                            className="text-xs font-bold bg-ink-100 hover:bg-ink-200 px-3 py-1.5 rounded-xl border border-ink-300 text-ink-700 cursor-pointer"
                           >
                             +{v} {accCur}
                           </button>
@@ -466,23 +434,23 @@ export default function QuickActionToolbar({
                     />
 
                     {/* Visual Conversion Summary Box */}
-                    <div className="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 text-xs text-emerald-950 space-y-1.5">
+                    <div className="bg-mint-50 border border-mint-300 rounded-2xl p-3.5 text-xs text-mint-950 space-y-1.5">
                       <div className="font-bold flex items-center justify-between">
                         <span>💡 النتيجة المباشرة لتأكيد السداد:</span>
-                        <span className="font-mono font-bold text-emerald-900 bg-emerald-100 px-2 py-0.5 rounded-md">
+                        <span className="num font-bold text-mint-900 bg-mint-100 px-2 py-0.5 rounded-md">
                           1 {personCur} = {exchangeRate} {accCur}
                         </span>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 pt-1 border-t border-emerald-200">
+                      <div className="grid grid-cols-2 gap-2 pt-1 border-t border-mint-200">
                         <div>
-                          <span className="text-stone-500 block">يُخصم من رصيدك في {fromAccount?.name ?? "الحساب"}:</span>
-                          <b className="text-stone-900 font-mono text-sm block mt-0.5">
+                          <span className="text-ink-500 block">يُخصم من رصيدك في {fromAccount?.name ?? "الحساب"}:</span>
+                          <b className="text-ink-900 num text-sm block mt-0.5">
                             {amountInput ? `${Number(amountInput).toLocaleString()} ${accCur}` : `0.00 ${accCur}`}
                           </b>
                         </div>
                         <div>
-                          <span className="text-stone-500 block">يُنقص من دين {targetDebtPerson?.name ?? "الشخص"}:</span>
-                          <b className="text-emerald-800 font-mono text-sm block mt-0.5">
+                          <span className="text-ink-500 block">يُنقص من دين {targetDebtPerson?.name ?? "الشخص"}:</span>
+                          <b className="text-mint-800 num text-sm block mt-0.5">
                             {personAmountInput ? `${Number(personAmountInput).toLocaleString()} ${personCur}` : `0.00 ${personCur}`}
                           </b>
                         </div>
@@ -502,7 +470,7 @@ export default function QuickActionToolbar({
                         setAmountInput(e.target.value);
                         setPersonAmountInput(e.target.value);
                       }}
-                      className="input text-2xl font-black font-mono py-3"
+                      className="input text-2xl font-black num py-3"
                       placeholder="0.00"
                       required
                       autoFocus
@@ -519,7 +487,7 @@ export default function QuickActionToolbar({
                             setAmountInput(String(v));
                             setPersonAmountInput(String(v));
                           }}
-                          className="text-xs sm:text-sm font-bold bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 cursor-pointer"
+                          className="text-xs sm:text-sm font-bold bg-ink-100 hover:bg-ink-200 px-3 py-1.5 rounded-xl border border-ink-300 text-ink-700 cursor-pointer"
                         >
                           +{v}
                         </button>
@@ -538,7 +506,7 @@ export default function QuickActionToolbar({
                 </div>
 
                 <div className="pt-2">
-                  <button className="btn w-full py-3.5 text-lg font-black bg-emerald-700 hover:bg-emerald-800 shadow-md">
+                  <button className="btn-sun w-full py-3.5 text-lg">
                     تأكيد السداد والخصم من الدين 🤝
                   </button>
                 </div>
@@ -553,9 +521,9 @@ export default function QuickActionToolbar({
                 <div>
                   <label className="label">الشخص المدين لك (المطلوب منه المبلغ)</label>
                   {people.filter((p) => p.initial_type === "receivable").length === 0 && receivables.length === 0 ? (
-                    <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 space-y-2">
+                    <div className="rounded-2xl bg-sun-50 border border-sun-200 p-3.5 text-xs text-sun-900 space-y-2">
                       <p>لا يوجد أشخاص مسجلين كمدينين لك بعد ("فلوس ليك برة").</p>
-                      <a href="/people" className="font-bold text-amber-800 underline block">
+                      <a href="/people" className="font-bold text-sun-800 underline block">
                         ➕ اذهب لصفحة الأشخاص لإضافة شخص مدين لك الآن ←
                       </a>
                     </div>
@@ -657,17 +625,17 @@ export default function QuickActionToolbar({
                           سعر تحويل العملة (1 {personCur} = كم {accCur}؟)
                         </label>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-stone-700 font-mono">1 {personCur} =</span>
+                          <span className="text-sm font-bold text-ink-700 num">1 {personCur} =</span>
                           <input
                             type="number"
                             step="any"
                             value={exchangeRate}
                             onChange={(e) => handleRateChange(e.target.value)}
-                            className="input text-base font-black font-mono py-1.5 px-3 w-28 bg-white border-teal-300"
+                            className="input text-base font-black num py-1.5 px-3 w-28 bg-white border-teal-300"
                             placeholder="50.00"
                             required
                           />
-                          <span className="text-sm font-bold text-stone-700">{accCur}</span>
+                          <span className="text-sm font-bold text-ink-700">{accCur}</span>
                         </div>
                       </div>
                     </div>
@@ -692,7 +660,7 @@ export default function QuickActionToolbar({
                         step="any"
                         value={personAmountInput}
                         onChange={(e) => handlePersonAmountChange(e.target.value)}
-                        className="input text-xl font-black font-mono py-2.5 border-teal-400 bg-teal-50/30"
+                        className="input text-xl font-black num py-2.5 border-teal-400 bg-teal-50/30"
                         placeholder="0.00"
                         required
                         autoFocus
@@ -703,7 +671,7 @@ export default function QuickActionToolbar({
                             key={v}
                             type="button"
                             onClick={() => handlePersonAmountChange(String(v))}
-                            className="text-xs font-bold bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 cursor-pointer"
+                            className="text-xs font-bold bg-ink-100 hover:bg-ink-200 px-3 py-1.5 rounded-xl border border-ink-300 text-ink-700 cursor-pointer"
                           >
                             +{v} {personCur}
                           </button>
@@ -720,7 +688,7 @@ export default function QuickActionToolbar({
                         step="any"
                         value={amountInput}
                         onChange={(e) => handleAccountAmountChange(e.target.value)}
-                        className="input text-xl font-black font-mono py-2.5"
+                        className="input text-xl font-black num py-2.5"
                         placeholder="0.00"
                         required
                       />
@@ -730,7 +698,7 @@ export default function QuickActionToolbar({
                             key={v}
                             type="button"
                             onClick={() => handleAccountAmountChange(String(v))}
-                            className="text-xs font-bold bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 cursor-pointer"
+                            className="text-xs font-bold bg-ink-100 hover:bg-ink-200 px-3 py-1.5 rounded-xl border border-ink-300 text-ink-700 cursor-pointer"
                           >
                             +{v} {accCur}
                           </button>
@@ -751,20 +719,20 @@ export default function QuickActionToolbar({
                     <div className="bg-teal-50 border border-teal-300 rounded-2xl p-3.5 text-xs text-teal-950 space-y-1.5">
                       <div className="font-bold flex items-center justify-between">
                         <span>💡 النتيجة المباشرة لتأكيد التحصيل:</span>
-                        <span className="font-mono font-bold text-teal-900 bg-teal-100 px-2 py-0.5 rounded-md">
+                        <span className="num font-bold text-teal-900 bg-teal-100 px-2 py-0.5 rounded-md">
                           1 {personCur} = {exchangeRate} {accCur}
                         </span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 pt-1 border-t border-teal-200">
                         <div>
-                          <span className="text-stone-500 block">يُضاف لرصيدك في {fromAccount?.name ?? "الحساب"}:</span>
-                          <b className="text-teal-900 font-mono text-sm block mt-0.5">
+                          <span className="text-ink-500 block">يُضاف لرصيدك في {fromAccount?.name ?? "الحساب"}:</span>
+                          <b className="text-teal-900 num text-sm block mt-0.5">
                             +{amountInput ? `${Number(amountInput).toLocaleString()} ${accCur}` : `0.00 ${accCur}`}
                           </b>
                         </div>
                         <div>
-                          <span className="text-stone-500 block">يُنقص من مستحق {targetReceivablePerson?.name ?? "الشخص"}:</span>
-                          <b className="text-teal-800 font-mono text-sm block mt-0.5">
+                          <span className="text-ink-500 block">يُنقص من مستحق {targetReceivablePerson?.name ?? "الشخص"}:</span>
+                          <b className="text-teal-800 num text-sm block mt-0.5">
                             -{personAmountInput ? `${Number(personAmountInput).toLocaleString()} ${personCur}` : `0.00 ${personCur}`}
                           </b>
                         </div>
@@ -783,7 +751,7 @@ export default function QuickActionToolbar({
                         setAmountInput(e.target.value);
                         setPersonAmountInput(e.target.value);
                       }}
-                      className="input text-2xl font-black font-mono py-3"
+                      className="input text-2xl font-black num py-3"
                       placeholder="0.00"
                       required
                       autoFocus
@@ -799,7 +767,7 @@ export default function QuickActionToolbar({
                             setAmountInput(String(v));
                             setPersonAmountInput(String(v));
                           }}
-                          className="text-xs sm:text-sm font-bold bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 cursor-pointer"
+                          className="text-xs sm:text-sm font-bold bg-ink-100 hover:bg-ink-200 px-3 py-1.5 rounded-xl border border-ink-300 text-ink-700 cursor-pointer"
                         >
                           +{v}
                         </button>
@@ -849,14 +817,14 @@ export default function QuickActionToolbar({
                 </div>
 
                 {targetCard && (
-                  <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-950 flex justify-between items-center">
+                  <div className="rounded-2xl bg-sun-50 border border-sun-200 p-3 text-sm text-sun-950 flex justify-between items-center">
                     <span>
                       إجمالي مديونية البطاقة: <b>{fmtMoney(targetCard.owed_amount, targetCard.currency)}</b>
                     </span>
                     <button
                       type="button"
                       onClick={() => setAmountInput(String(targetCard.owed_amount / 100))}
-                      className="text-amber-900 underline font-black cursor-pointer text-sm"
+                      className="text-sun-900 underline font-black cursor-pointer text-sm"
                     >
                       سداد المديونية كاملة
                     </button>
@@ -888,7 +856,7 @@ export default function QuickActionToolbar({
                     step="any"
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
-                    className="input text-2xl font-black font-mono py-3"
+                    className="input text-2xl font-black num py-3"
                     placeholder="0.00"
                     required
                     autoFocus
@@ -899,7 +867,7 @@ export default function QuickActionToolbar({
                         key={v}
                         type="button"
                         onClick={() => setAmountInput(String(v))}
-                        className="text-xs sm:text-sm font-bold bg-stone-100 hover:bg-stone-200 px-3 py-1.5 rounded-xl border border-stone-300 text-stone-700 cursor-pointer"
+                        className="text-xs sm:text-sm font-bold bg-ink-100 hover:bg-ink-200 px-3 py-1.5 rounded-xl border border-ink-300 text-ink-700 cursor-pointer"
                       >
                         +{v}
                       </button>
@@ -917,7 +885,7 @@ export default function QuickActionToolbar({
                 </div>
 
                 <div className="pt-2">
-                  <button className="btn w-full py-3.5 text-lg font-black bg-amber-600 hover:bg-amber-700 text-white">
+                  <button className="btn w-full py-3.5 text-lg font-black bg-sun-600 hover:bg-sun-700 text-white">
                     تأكيد سداد البطاقة وتفادي الغرامات 💳
                   </button>
                 </div>
@@ -954,7 +922,7 @@ export default function QuickActionToolbar({
                     step="any"
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
-                    className="input text-2xl font-black font-mono py-3"
+                    className="input text-2xl font-black num py-3"
                     placeholder="0.00"
                     required
                     autoFocus
@@ -975,7 +943,7 @@ export default function QuickActionToolbar({
                           className={`text-xs sm:text-sm px-3 py-1.5 rounded-xl border cursor-pointer transition-colors font-medium ${
                             selectedCategoryId === String(c.id)
                               ? "bg-red-600 text-white border-red-600 font-bold"
-                              : "bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100"
+                              : "bg-ink-50 border-ink-200 text-ink-700 hover:bg-ink-100"
                           }`}
                         >
                           {c.emoji} {c.name}
@@ -1032,7 +1000,7 @@ export default function QuickActionToolbar({
                     step="any"
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
-                    className="input text-2xl font-black font-mono py-3"
+                    className="input text-2xl font-black num py-3"
                     placeholder="0.00"
                     required
                     autoFocus
@@ -1062,7 +1030,7 @@ export default function QuickActionToolbar({
                 </div>
 
                 <div className="pt-2">
-                  <button className="btn w-full py-3.5 text-lg font-black bg-emerald-700 hover:bg-emerald-800">
+                  <button className="btn w-full py-3.5 text-lg font-black bg-mint-700 hover:bg-mint-800">
                     إضافة الدخل 💰
                   </button>
                 </div>
@@ -1119,7 +1087,7 @@ export default function QuickActionToolbar({
                     step="any"
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
-                    className="input text-2xl font-black font-mono py-3"
+                    className="input text-2xl font-black num py-3"
                     placeholder="0.00"
                     required
                     autoFocus
@@ -1127,7 +1095,7 @@ export default function QuickActionToolbar({
                 </div>
 
                 <div className="pt-2">
-                  <button className="btn w-full py-3.5 text-lg font-black bg-stone-900 hover:bg-stone-950">
+                  <button className="btn w-full py-3.5 text-lg font-black bg-ink-900 hover:bg-ink-950">
                     تنفيذ التحويل 🔄
                   </button>
                 </div>

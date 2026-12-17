@@ -24,23 +24,23 @@ export default async function PeoplePage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-            الأشخاص والديون والأمانات (People & Debts)
+          <h1 className="page-title">
+            الأشخاص والديون والأمانات
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="text-sm text-ink-500 mt-1">
             متابعة الأمانات التي بذمتك للآخرين لسدادها، والأموال المستحقة لك بالخارج لمتابعة تحصيلها
           </p>
         </div>
       </div>
 
       {/* Add Person Accordion */}
-      <details className="card p-5 border-emerald-300 shadow-sm">
-        <summary className="cursor-pointer font-bold text-emerald-800 text-base sm:text-lg flex items-center justify-between">
+      <details className="card p-5 border-mint-300 shadow-sm">
+        <summary className="cursor-pointer font-bold text-mint-800 text-base sm:text-lg flex items-center justify-between">
           <span className="flex items-center gap-2">
             <span>➕</span>
             <span>إضافة شخص جديد (صاحب أمانة أو شخص مدين لك)</span>
           </span>
-          <span className="text-xs text-stone-400 font-normal">انقر لفتح النموذج</span>
+          <span className="text-xs text-ink-400 font-normal">انقر لفتح النموذج</span>
         </summary>
         <form action={createPerson} className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-base" dir="auto">
           <div className="col-span-1 sm:col-span-2">
@@ -65,7 +65,7 @@ export default async function PeoplePage() {
               name="initial_debt"
               type="number"
               step="any"
-              className="input font-mono font-bold text-lg"
+              className="input num font-bold text-lg"
               placeholder="0.00"
             />
             <span className="helper-text">
@@ -89,7 +89,7 @@ export default async function PeoplePage() {
       </details>
 
       {people.length === 0 && (
-        <p className="text-base text-stone-500 py-8 text-center card p-6">
+        <p className="text-base text-ink-500 py-8 text-center card p-6">
           لم يتم تسجيل أي أشخاص بعد — أضف الأشخاص وأماناتهم أو ديونهم بالأعلى لبدء المتابعة.
         </p>
       )}
@@ -97,17 +97,17 @@ export default async function PeoplePage() {
       {/* 1. DEBTS OWED BY YOU (ديون وأمانات في ذمتك للآخرين) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-black text-amber-950 flex items-center gap-2">
+          <h2 className="text-lg sm:text-xl font-display text-sun-950 flex items-center gap-2">
             <span>🤝</span>
             <span>ديون وأمانات عائلية في ذمتك (واجبة السداد عليك)</span>
           </h2>
-          <span className="text-xs bg-amber-100 text-amber-900 font-bold px-2.5 py-1 rounded-full">
+          <span className="text-xs bg-sun-100 text-sun-900 font-bold px-2.5 py-1 rounded-full">
             {debtSummaries.length} أشخاص
           </span>
         </div>
 
         {debtSummaries.length === 0 ? (
-          <div className="card p-4 text-sm text-stone-500 bg-stone-50">
+          <div className="card p-4 text-sm text-ink-500 bg-ink-50">
             لا توجد ديون مسجلة عليك حالياً بحمد الله.
           </div>
         ) : (
@@ -116,47 +116,47 @@ export default async function PeoplePage() {
               <Link
                 key={p.person_id}
                 href={`/people/${p.person_id}`}
-                className={`card p-4 sm:p-5 transition-all hover:border-emerald-600 hover:shadow-xs ${
+                className={`card p-4 sm:p-5 transition-all hover:border-mint-600 hover:shadow-xs ${
                   p.is_settled
-                    ? "border-emerald-200 bg-emerald-50/20"
-                    : "border-stone-200 bg-white"
+                    ? "border-mint-200 bg-mint-50/20"
+                    : "border-ink-200 bg-white"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div dir="auto" className="font-bold text-stone-900 truncate flex items-center gap-2 text-base">
+                    <div dir="auto" className="font-bold text-ink-900 truncate flex items-center gap-2 text-base">
                       <span>🤝</span>
                       <span>{p.name}</span>
                       {p.is_settled ? (
-                        <span className="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">
+                        <span className="text-[11px] bg-mint-100 text-mint-800 px-2.5 py-0.5 rounded-full font-bold">
                           خالص بالكامل ✓
                         </span>
                       ) : (
-                        <span className="text-[11px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-bold">
+                        <span className="text-[11px] bg-sun-100 text-sun-800 px-2.5 py-0.5 rounded-full font-bold">
                           {p.progress}% مسدد
                         </span>
                       )}
                     </div>
                     {p.note && (
-                      <div dir="auto" className="text-xs text-stone-500 truncate mt-0.5">
+                      <div dir="auto" className="text-xs text-ink-500 truncate mt-0.5">
                         {p.note}
                       </div>
                     )}
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-end">
                     <div
                       className={`font-black text-lg ${
                         p.is_settled
-                          ? "text-emerald-700"
+                          ? "text-mint-700"
                           : p.remaining > 0
-                            ? "text-amber-800"
-                            : "text-stone-800"
+                            ? "text-sun-800"
+                            : "text-ink-800"
                       }`}
                     >
                       {fmtMoney(p.remaining, p.currency)}
                     </div>
-                    <div className="text-xs text-stone-400 mt-0.5">
+                    <div className="text-xs text-ink-400 mt-0.5">
                       {p.is_settled
                         ? "تم سداده بالكامل"
                         : `متبقي من ${fmtMoney(p.total_debt_original, p.currency)}`}
@@ -165,16 +165,16 @@ export default async function PeoplePage() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full bg-stone-100 h-2 rounded-full overflow-hidden mt-3">
+                <div className="w-full bg-ink-100 h-2 rounded-full overflow-hidden mt-3">
                   <div
-                    className="bg-emerald-600 h-full rounded-full transition-all duration-500"
+                    className="bg-mint-600 h-full rounded-full transition-all duration-500"
                     style={{ width: `${p.progress}%` }}
                   />
                 </div>
 
-                <div className="flex justify-between items-center text-xs text-stone-500 mt-2.5">
+                <div className="flex justify-between items-center text-xs text-ink-500 mt-2.5">
                   <span>مسدد: <b>{fmtMoney(p.repaid, p.currency)}</b></span>
-                  <span className="text-emerald-800 font-bold hover:underline">كشف الحساب والسداد ←</span>
+                  <span className="text-mint-800 font-bold hover:underline">كشف الحساب والسداد ←</span>
                 </div>
               </Link>
             ))}
@@ -186,7 +186,7 @@ export default async function PeoplePage() {
       {cardDebts.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg sm:text-xl font-black text-red-950 flex items-center gap-2">
+            <h2 className="text-lg sm:text-xl font-display text-red-950 flex items-center gap-2">
               <span>💳</span>
               <span>مديونية البطاقات الائتمانية (واجبة السداد للبنك)</span>
             </h2>
@@ -199,22 +199,22 @@ export default async function PeoplePage() {
               <Link
                 key={c.id}
                 href={`/accounts/${c.id}`}
-                className="card p-4 sm:p-5 transition-all hover:border-emerald-600 hover:shadow-xs border-stone-200 bg-white"
+                className="card p-4 sm:p-5 transition-all hover:border-mint-600 hover:shadow-xs border-ink-200 bg-white"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div dir="auto" className="font-bold text-stone-900 truncate flex items-center gap-2 text-base">
+                  <div dir="auto" className="font-bold text-ink-900 truncate flex items-center gap-2 text-base">
                     <span>{c.emoji ?? "🟠"}</span>
                     <span>{c.name}</span>
                   </div>
-                  <div className="text-right whitespace-nowrap">
+                  <div className="text-end whitespace-nowrap">
                     <div className="font-black text-red-600 text-lg">{fmtMoney(c.owed_amount, c.currency)}</div>
-                    <div className="text-xs text-stone-500">
+                    <div className="text-xs text-ink-500">
                       سدد قبل {c.next_due_date} ({c.days_left} يوم)
                     </div>
                   </div>
                 </div>
                 {c.last_update && (
-                  <div className="text-xs text-stone-500 mt-2">
+                  <div className="text-xs text-ink-500 mt-2">
                     آخر تحديث للمبلغ: {c.last_update.date}
                   </div>
                 )}
@@ -227,17 +227,17 @@ export default async function PeoplePage() {
       {/* 2. RECEIVABLES (أموال مستحقة لك بالخارج بانتظار تحصيلها) */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-black text-emerald-950 flex items-center gap-2">
+          <h2 className="text-lg sm:text-xl font-display text-mint-950 flex items-center gap-2">
             <span>💼</span>
             <span>أموال مستحقة لك بالخارج (فلوس ليك برة — قيد التحصيل)</span>
           </h2>
-          <span className="text-xs bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded-full">
+          <span className="text-xs bg-mint-100 text-mint-900 font-bold px-2.5 py-1 rounded-full">
             {receivableSummaries.length} أشخاص
           </span>
         </div>
 
         {receivableSummaries.length === 0 ? (
-          <div className="card p-4 text-sm text-stone-500 bg-stone-50">
+          <div className="card p-4 text-sm text-ink-500 bg-ink-50">
             لا توجد أموال مستحقة لك بالخارج مسجلة حالياً.
           </div>
         ) : (
@@ -246,19 +246,19 @@ export default async function PeoplePage() {
               <Link
                 key={p.person_id}
                 href={`/people/${p.person_id}`}
-                className={`card p-4 sm:p-5 transition-all hover:border-emerald-600 hover:shadow-xs ${
+                className={`card p-4 sm:p-5 transition-all hover:border-mint-600 hover:shadow-xs ${
                   p.is_settled
-                    ? "border-emerald-200 bg-emerald-50/20"
-                    : "border-emerald-200/80 bg-white"
+                    ? "border-mint-200 bg-mint-50/20"
+                    : "border-mint-200/80 bg-white"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div dir="auto" className="font-bold text-stone-900 truncate flex items-center gap-2 text-base">
+                    <div dir="auto" className="font-bold text-ink-900 truncate flex items-center gap-2 text-base">
                       <span>💼</span>
                       <span>{p.name}</span>
                       {p.is_settled ? (
-                        <span className="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">
+                        <span className="text-[11px] bg-mint-100 text-mint-800 px-2.5 py-0.5 rounded-full font-bold">
                           تم تحصيله بالكامل ✓
                         </span>
                       ) : (
@@ -268,25 +268,25 @@ export default async function PeoplePage() {
                       )}
                     </div>
                     {p.note && (
-                      <div dir="auto" className="text-xs text-stone-500 truncate mt-0.5">
+                      <div dir="auto" className="text-xs text-ink-500 truncate mt-0.5">
                         {p.note}
                       </div>
                     )}
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-end">
                     <div
                       className={`font-black text-lg ${
                         p.is_settled
-                          ? "text-emerald-700"
+                          ? "text-mint-700"
                           : p.remaining > 0
-                            ? "text-emerald-800"
-                            : "text-stone-800"
+                            ? "text-mint-800"
+                            : "text-ink-800"
                       }`}
                     >
                       {fmtMoney(p.remaining, p.currency)}
                     </div>
-                    <div className="text-xs text-stone-400 mt-0.5">
+                    <div className="text-xs text-ink-400 mt-0.5">
                       {p.is_settled
                         ? "تم تحصيله بالكامل"
                         : `مستحق من أصل ${fmtMoney(p.total_receivable_original, p.currency)}`}
@@ -295,16 +295,16 @@ export default async function PeoplePage() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full bg-stone-100 h-2 rounded-full overflow-hidden mt-3">
+                <div className="w-full bg-ink-100 h-2 rounded-full overflow-hidden mt-3">
                   <div
                     className="bg-teal-600 h-full rounded-full transition-all duration-500"
                     style={{ width: `${p.progress}%` }}
                   />
                 </div>
 
-                <div className="flex justify-between items-center text-xs text-stone-500 mt-2.5">
+                <div className="flex justify-between items-center text-xs text-ink-500 mt-2.5">
                   <span>تم تحصيله: <b>{fmtMoney(p.collected, p.currency)}</b></span>
-                  <span className="text-emerald-800 font-bold hover:underline">كشف الحساب والتحصيل ←</span>
+                  <span className="text-mint-800 font-bold hover:underline">كشف الحساب والتحصيل ←</span>
                 </div>
               </Link>
             ))}
